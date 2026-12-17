@@ -6,7 +6,7 @@
   <button
     id="chat-toggle"
     class="chat-toggle"
-    aria-label="Open chat"
+    aria-label="Open AI chat"
     aria-expanded="false"
     aria-controls="chat-window"
     aria-describedby="status-tooltip"
@@ -96,6 +96,7 @@
       height="40"
       decoding="async"
     />
+    <span id="chat-ai-cue" class="chat-ai-cue" aria-hidden="true">AI</span>
     <input
       type="text"
       id="chat-input"
@@ -812,6 +813,16 @@
   .chat-container.is-prominent .chat-form,
   .chat-container.is-docked .chat-form {
     display: flex;
+  }
+
+  .chat-ai-cue {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    color: var(--gray-400);
+    user-select: none;
   }
 
   .chat-form input {
