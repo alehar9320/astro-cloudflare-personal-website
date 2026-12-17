@@ -2713,6 +2713,18 @@ describe('identity copy', () => {
     expect(css).toMatch(/a:not\(\[class\]\):focus-visible\s*\{[\s\S]*?outline-offset:\s*4px/);
   });
 
+  it('keeps chat Send at 44px width with a visible focus ring', () => {
+    const chat = readFileSync('src/components/Chat.astro', 'utf8');
+    expect(chat).toContain('id="chat-send"');
+    expect(chat).toContain('class="chat-send"');
+    expect(chat).toContain('aria-label="Send message"');
+    expect(chat).toMatch(/\.chat-form\s+button\.chat-send\s*\{[\s\S]*?min-width:\s*44px;/);
+    expect(chat).toMatch(
+      /\.chat-form\s+button\.chat-send:focus-visible\s*\{[\s\S]*?outline:\s*2px\s+solid\s+var\(--accent-regular\);[\s\S]*?outline-offset:\s*4px;/
+    );
+    expect(chat).not.toContain('mailto:');
+  });
+
   it('keeps header Nav LinkedIn href with trailing slash (#1112)', () => {
     const nav = readFileSync('src/components/Nav.astro', 'utf8');
     expect(nav).toContain("href: 'https://www.linkedin.com/in/alehar/'");
@@ -3134,6 +3146,19 @@ describe('page and feed descriptions describe the page, not the hire CTA', () =>
     expect(page).toContain('linkedin.com/in/alehar');
     expect(page).not.toContain('mailto:');
     expect(page).toMatch(/\.timeline h3 a\s*\{[^}]*color:\s*inherit;/);
+  });
+
+  it('keeps /okr/ kr-bar forced-colors CanvasText and Highlight', () => {
+    const okr = readFileSync('src/pages/okr.astro', 'utf8');
+    expect(okr).toContain('@media (forced-colors: active)');
+    expect(okr).toContain('.kr-bar');
+    expect(okr).toContain('.kr-bar-fill');
+    expect(okr).toMatch(
+      /@media\s*\(forced-colors:\s*active\)\s*\{[\s\S]*?\.kr-bar\s*\{[\s\S]*?border:\s*1px solid CanvasText/
+    );
+    expect(okr).toMatch(
+      /@media\s*\(forced-colors:\s*active\)\s*\{[\s\S]*?\.kr-bar-fill\s*\{[\s\S]*?background-color:\s*Highlight/
+    );
   });
 });
 
