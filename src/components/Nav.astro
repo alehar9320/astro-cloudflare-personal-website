@@ -5,7 +5,7 @@ import type { iconPaths } from './IconPaths';
 import ThemeToggle from './ThemeToggle.astro';
 
 const flagsEntry = await getEntry('flags', 'config');
-const isLogoWobbleEnabled = flagsEntry?.data.enable_logo_wobble_v1 ?? false;
+const isSocialBounceEnabled = flagsEntry?.data.enable_social_bounce_v1 ?? false;
 
 /** Main menu items */
 const textLinks: { label: string; href: string; event?: string; surface?: string }[] = [
@@ -25,7 +25,7 @@ const iconLinks: {
 }[] = [
   {
     label: 'LinkedIn',
-    href: 'https://www.linkedin.com/in/alehar',
+    href: 'https://www.linkedin.com/in/alehar/',
     icon: 'linkedin-logo',
     event: 'linkedin_click',
     surface: 'nav',
@@ -53,13 +53,13 @@ const isCurrentPage = (href: string) => {
 
 <nav aria-label="Main">
   <div class="menu-header">
-    <a href="/" class:list={['site-title', { 'logo-wobble': isLogoWobbleEnabled }]}>
+    <a href="/" class="site-title">
       <Icon icon="terminal-window" color="var(--accent-regular)" size="1.6em" gradient />
       Alexander Härenstam
     </a>
     <menu-button>
       <template>
-        <button class="menu-button" aria-expanded="false">
+        <button class="menu-button" aria-expanded="false" aria-controls="menu-content">
           <span class="sr-only">Menu</span>
           <Icon icon="list" />
         </button>
@@ -90,7 +90,12 @@ const isCurrentPage = (href: string) => {
       <div class="socials">
         {
           iconLinks.map(({ href, icon, label, event, surface }) => (
-            <a href={href} class="social" data-hire-event={event} data-hire-surface={surface}>
+            <a
+              href={href}
+              class:list={['social', { 'social-bounce': isSocialBounceEnabled }]}
+              data-hire-event={event}
+              data-hire-surface={surface}
+            >
               <span class="sr-only">{label}</span>
               <Icon icon={icon} />
             </a>
@@ -121,7 +126,12 @@ const isCurrentPage = (href: string) => {
       <div class="socials">
         {
           iconLinks.map(({ href, icon, label, event, surface }) => (
-            <a href={href} class="social" data-hire-event={event} data-hire-surface={surface}>
+            <a
+              href={href}
+              class:list={['social', { 'social-bounce': isSocialBounceEnabled }]}
+              data-hire-event={event}
+              data-hire-surface={surface}
+            >
               <span class="sr-only">{label}</span>
               <Icon icon={icon} />
             </a>
@@ -275,6 +285,11 @@ const isCurrentPage = (href: string) => {
   .menu-button {
     position: relative;
     display: flex;
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
     border: 0;
     border-radius: 999rem;
     padding: 0.5rem;
@@ -343,7 +358,9 @@ const isCurrentPage = (href: string) => {
   }
 
   .link {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--gray-300);
     text-decoration: none;
     transition: transform var(--theme-transition);
@@ -433,6 +450,10 @@ const isCurrentPage = (href: string) => {
 
   .social {
     display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
     padding: var(--icon-padding);
     text-decoration: none;
     color: var(--accent-dark);
@@ -567,20 +588,12 @@ const isCurrentPage = (href: string) => {
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .logo-wobble:hover :global(svg) {
-      animation: wobble 0.5s ease-in-out;
+    .social-bounce :global(svg) {
+      transition: transform var(--theme-transition);
     }
-    @keyframes wobble {
-      0%,
-      100% {
-        rotate: 0deg;
-      }
-      25% {
-        rotate: 10deg;
-      }
-      75% {
-        rotate: -10deg;
-      }
+    .social-bounce:hover :global(svg),
+    .social-bounce:focus-visible :global(svg) {
+      transform: translateY(-1px) scale(1.05);
     }
   }
 
