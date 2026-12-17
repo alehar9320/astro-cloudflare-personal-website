@@ -173,6 +173,16 @@ describe('identity copy', () => {
     expect(footer).not.toContain('mailto:');
   });
 
+  it('keeps home hire and proof clear of docked FAB clearance contract (#1058)', () => {
+    const index = readFileSync('src/pages/index.astro', 'utf8');
+    const global = readFileSync('src/styles/global.css', 'utf8');
+    expect(index).toContain('https://www.linkedin.com/in/alehar/');
+    expect(index).toContain('proof-affordance');
+    expect(index).toContain('hero-actions');
+    expect(global).toContain('--chat-fab-clearance');
+    expect(index).not.toContain('mailto:');
+  });
+
   it('drops Latest Updates from the footer and keeps What’s New', () => {
     const footer = readFileSync('src/components/Footer.astro', 'utf8');
     expect(footer).not.toContain('Latest Updates');
@@ -2616,10 +2626,10 @@ describe('identity copy', () => {
     expect(home).toContain('text-decoration: underline');
     expect(home).toContain('@media (min-width: 50em) and (max-height: 52em)');
     expect(home).toMatch(
-      /@media \(min-width: 50em\) and \(max-height: 52em\)[\s\S]*?\.hero-copy\s*\{[\s\S]*?gap:\s*0\.2rem/
+      /@media \(min-width: 50em\) and \(max-height: 52em\)[\s\S]*?\.hero-copy\s*\{[\s\S]*?gap:\s*0\.15rem/
     );
     expect(home).toMatch(
-      /@media \(min-width: 50em\) and \(max-height: 52em\)[\s\S]*?\.proof-card\s*\{[\s\S]*?gap:\s*0\.15rem/
+      /@media \(min-width: 50em\) and \(max-height: 52em\)[\s\S]*?\.proof-card\s*\{[\s\S]*?gap:\s*0\.1rem/
     );
     expect(home).toMatch(
       /@media \(min-width: 50em\) and \(max-height: 52em\)[\s\S]*?\.hero-copy :global\(\.title\)[\s\S]*?font-size:\s*var\(--text-4xl\)/
