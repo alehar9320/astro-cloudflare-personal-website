@@ -2797,6 +2797,15 @@ describe('identity copy', () => {
     expect(contact).toContain('min-width: 44px');
   });
 
+  it('keeps MainHead default title as Alexander Härenstam | Product Manager, Developer Experience at IFS', () => {
+    const head = readFileSync('src/components/MainHead.astro', 'utf8');
+    expect(head).toContain(
+      "title = 'Alexander Härenstam | Product Manager, Developer Experience at IFS'"
+    );
+    expect(head).toContain('<title>{title}</title>');
+    expect(head).not.toContain('mailto:');
+  });
+
   it("lets What's New in the this-site sentence open /whats-new/ same tab", () => {
     const page = readFileSync('src/pages/this-site.astro', 'utf8');
     expect(page).toContain('<a href="/whats-new/">What\'s New</a>');
