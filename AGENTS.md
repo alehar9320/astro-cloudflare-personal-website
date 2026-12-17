@@ -4,13 +4,22 @@
 
 - **Mission:** A personal portfolio website for Alexander Härenstam, showcasing professional journey, skills, projects, and publications. Built with a focus on speed, SEO, and modern web standards.
 - **Stack:**
-  - **Framework:** Astro (v4+)
+  - **Framework:** Astro 7
 - **Collaboration:** This site is co-created by humans and AI. It is intentionally optimized for consumption by both humans and AI agents (AEO/GEO).
   - **Runtime & Deployment:** Cloudflare Workers + Assets (Unified Workers-First architecture)
   - **Language:** TypeScript (Strict mode)
   - **Styling:** Vanilla CSS
   - **Testing:** Vitest
   - **Linting & Formatting:** ESLint, Prettier
+
+### Documentation map
+
+Engineering source of truth lives in this repo. The [GitHub Wiki](https://github.com/alehar9320/astro-cloudflare-personal-website/wiki) is a map only (no visitor essays). GitHub Pages stays off.
+
+- [README.md](./README.md): Human front door (what this is, how to run, how prod deploys).
+- [docs/README.md](./docs/README.md): Engineering index for `docs/` (ADRs, MCP setup, Zod guidelines, inspirations).
+- [SECURITY.md](./SECURITY.md): Vulnerability reports via LinkedIn only.
+- [GitHub Releases](https://github.com/alehar9320/astro-cloudflare-personal-website/releases): Canonical changelog (`CHANGELOG.md` is a stub; visitor rewrite is `/whats-new/`).
 
 ## 2. Architecture & Patterns
 
@@ -22,7 +31,7 @@
 - `src/pages/`: Route-level components.
 - `src/styles/`: Global and shared CSS styles.
 - `src/data/`: Static data used across the site.
-- `context/`: Background information about the author.
+- `context/`: Author background. Start at [`context/identity.md`](context/identity.md).
 - `scripts/`: Build and release automation scripts.
 - `.Jules/`: Jules scheduled-agent journals only. Never create `.Aurora`, `.jules`, `.Pruning`, `.Janitor`, `.Nova`, `.FixtureRefresher`, `.GripTight`, `.ObservabilityClerk`, or `.StuntDouble` at repo root. If a prompt names one of those paths, write under `.Jules/` instead.
 
@@ -73,6 +82,7 @@ cp .dev.vars.example .dev.vars # Configure local environment variables
 - **NEVER** add or preserve a parallel manual production deploy step in CI when Cloudflare Git auto-deploy already owns production releases.
 - **NEVER** design automation that depends on direct writes back to protected `main` for release metadata.
 - **NEVER** create Jules agent journal folders at the repository root. Journals live only under `.Jules/`.
+- **NEVER** ship visitor UI that fails `.agents/skills/elevated-taste/SKILL.md` anti-slop.
 
 ## 5. AI Agent Skills
 
@@ -85,6 +95,7 @@ Project-specific AI agent skills are defined in the `.agents/skills/` directory.
 - Automated Quality Assurance
 - Persona & Context Alignment
 - Context7 Documentation Retrieval
+- Elevated Taste (respect look-and-feel, raise craft, no AI slop)
 
 Refer to the individual `SKILL.md` files in each skill folder for detailed guidance.
 
