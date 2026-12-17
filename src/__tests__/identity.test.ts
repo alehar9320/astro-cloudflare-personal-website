@@ -2808,6 +2808,18 @@ describe('identity copy', () => {
     expect(contact).toContain('min-width: 44px');
   });
 
+  it('gives thesis case a continue to IFS Design System after Outcome (#1022)', () => {
+    const md = readFileSync('src/content/work/master-thesis.md', 'utf8');
+    expect(md).toContain(
+      '<p class="case-continue"><a href="/work/ifs-design-system/">Continue to the IFS Design System case</a></p>'
+    );
+    const outcomeIdx = md.indexOf('## Outcome');
+    const continueIdx = md.indexOf('class="case-continue"');
+    expect(outcomeIdx).toBeGreaterThan(-1);
+    expect(continueIdx).toBeGreaterThan(outcomeIdx);
+    expect(md).not.toContain('mailto:');
+  });
+
   it('gives analytics case a continue to IFS Design System (#1021)', () => {
     const md = readFileSync('src/content/work/user-behavior-analytics.md', 'utf8');
     expect(md).toContain(
