@@ -2704,6 +2704,15 @@ describe('identity copy', () => {
     expect(work).toContain("import ContactCTA from '../components/ContactCTA.astro';");
   });
 
+  it('keeps plain content links keyboard focus-visible outline', () => {
+    const css = readFileSync('src/styles/global.css', 'utf8');
+    expect(css).toContain('a:not([class]):focus-visible');
+    expect(css).toMatch(
+      /a:not\(\[class\]\):focus-visible\s*\{[\s\S]*?outline:\s*2px solid var\(--accent-regular\)/
+    );
+    expect(css).toMatch(/a:not\(\[class\]\):focus-visible\s*\{[\s\S]*?outline-offset:\s*4px/);
+  });
+
   it('keeps Clear and Close chat 44px targets and focus-visible outline', () => {
     const chat = readFileSync('src/components/Chat.astro', 'utf8');
     expect(chat).toContain('id="chat-clear"');
