@@ -5,7 +5,6 @@ import type { iconPaths } from './IconPaths';
 import ThemeToggle from './ThemeToggle.astro';
 
 const flagsEntry = await getEntry('flags', 'config');
-const isLogoWobbleEnabled = flagsEntry?.data.enable_logo_wobble_v1 ?? false;
 const isSocialBounceEnabled = flagsEntry?.data.enable_social_bounce_v1 ?? false;
 
 /** Main menu items */
@@ -54,7 +53,7 @@ const isCurrentPage = (href: string) => {
 
 <nav aria-label="Main">
   <div class="menu-header">
-    <a href="/" class:list={['site-title', { 'logo-wobble': isLogoWobbleEnabled }]}>
+    <a href="/" class="site-title">
       <Icon icon="terminal-window" color="var(--accent-regular)" size="1.6em" gradient />
       Alexander Härenstam
     </a>
@@ -595,21 +594,6 @@ const isCurrentPage = (href: string) => {
     .social-bounce:hover :global(svg),
     .social-bounce:focus-visible :global(svg) {
       transform: translateY(-1px) scale(1.05);
-    }
-    .logo-wobble:hover :global(svg) {
-      animation: wobble 0.5s ease-in-out;
-    }
-    @keyframes wobble {
-      0%,
-      100% {
-        rotate: 0deg;
-      }
-      25% {
-        rotate: 10deg;
-      }
-      75% {
-        rotate: -10deg;
-      }
     }
   }
 
