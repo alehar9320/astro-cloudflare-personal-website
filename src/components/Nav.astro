@@ -1,7 +1,11 @@
 ---
 import Icon from './Icon.astro';
+import { getEntry } from 'astro:content';
 import type { iconPaths } from './IconPaths';
 import ThemeToggle from './ThemeToggle.astro';
+
+const flagsEntry = await getEntry('flags', 'config');
+const isSocialBounceEnabled = flagsEntry?.data.enable_social_bounce_v1 ?? false;
 
 /** Main menu items */
 const textLinks: { label: string; href: string; event?: string; surface?: string }[] = [
@@ -21,7 +25,7 @@ const iconLinks: {
 }[] = [
   {
     label: 'LinkedIn',
-    href: 'https://www.linkedin.com/in/alehar',
+    href: 'https://www.linkedin.com/in/alehar/',
     icon: 'linkedin-logo',
     event: 'linkedin_click',
     surface: 'nav',
@@ -55,7 +59,7 @@ const isCurrentPage = (href: string) => {
     </a>
     <menu-button>
       <template>
-        <button class="menu-button" aria-expanded="false">
+        <button class="menu-button" aria-expanded="false" aria-controls="menu-content">
           <span class="sr-only">Menu</span>
           <Icon icon="list" />
         </button>
@@ -86,7 +90,12 @@ const isCurrentPage = (href: string) => {
       <div class="socials">
         {
           iconLinks.map(({ href, icon, label, event, surface }) => (
-            <a href={href} class="social" data-hire-event={event} data-hire-surface={surface}>
+            <a
+              href={href}
+              class:list={['social', { 'social-bounce': isSocialBounceEnabled }]}
+              data-hire-event={event}
+              data-hire-surface={surface}
+            >
               <span class="sr-only">{label}</span>
               <Icon icon={icon} />
             </a>
@@ -117,7 +126,12 @@ const isCurrentPage = (href: string) => {
       <div class="socials">
         {
           iconLinks.map(({ href, icon, label, event, surface }) => (
-            <a href={href} class="social" data-hire-event={event} data-hire-surface={surface}>
+            <a
+              href={href}
+              class:list={['social', { 'social-bounce': isSocialBounceEnabled }]}
+              data-hire-event={event}
+              data-hire-surface={surface}
+            >
               <span class="sr-only">{label}</span>
               <Icon icon={icon} />
             </a>
@@ -271,6 +285,11 @@ const isCurrentPage = (href: string) => {
   .menu-button {
     position: relative;
     display: flex;
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
     border: 0;
     border-radius: 999rem;
     padding: 0.5rem;
@@ -339,7 +358,9 @@ const isCurrentPage = (href: string) => {
   }
 
   .link {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--gray-300);
     text-decoration: none;
     transition: transform var(--theme-transition);
@@ -429,6 +450,10 @@ const isCurrentPage = (href: string) => {
 
   .social {
     display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
     padding: var(--icon-padding);
     text-decoration: none;
     color: var(--accent-dark);
@@ -559,6 +584,16 @@ const isCurrentPage = (href: string) => {
 
     .link[aria-current='page'] {
       color: SelectedItem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .social-bounce :global(svg) {
+      transition: transform var(--theme-transition);
+    }
+    .social-bounce:hover :global(svg),
+    .social-bounce:focus-visible :global(svg) {
+      transform: translateY(-1px) scale(1.05);
     }
   }
 
