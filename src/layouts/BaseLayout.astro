@@ -18,7 +18,15 @@ interface Props {
   showAurora?: boolean;
 }
 
-const { title, description, ogTitle, shareUrl, canonicalUrl, robots, showAurora = false } = Astro.props;
+const {
+  title,
+  description,
+  ogTitle,
+  shareUrl,
+  canonicalUrl,
+  robots,
+  showAurora = false,
+} = Astro.props;
 ---
 
 <html lang="en">
@@ -37,12 +45,14 @@ const { title, description, ogTitle, shareUrl, canonicalUrl, robots, showAurora 
     <a href="#main-content" class="sr-only focus-visible">Skip to content</a>
 
     <div class="stack backgrounds">
-      {showAurora && (
-        <div class="aurora" aria-hidden="true">
-          <span class="aurora-wash aurora-wash-a"></span>
-          <span class="aurora-wash aurora-wash-b"></span>
-        </div>
-      )}
+      {
+        showAurora && (
+          <div class="aurora" aria-hidden="true">
+            <span class="aurora-wash aurora-wash-a" />
+            <span class="aurora-wash aurora-wash-b" />
+          </div>
+        )
+      }
       <Nav />
       <slot />
       <Footer />
@@ -53,8 +63,16 @@ const { title, description, ogTitle, shareUrl, canonicalUrl, robots, showAurora 
     <script>
       import { initHireAnalytics } from '../utils/hire-analytics';
       initHireAnalytics();
-      // Add “loaded” class once the document has completely loaded.
-      addEventListener('load', () => document.documentElement.classList.add('loaded'));
+      /* Optimization (⚡ Bolt): Ensure .loaded is added immediately if document.readyState is complete,
+         preventing missed events when module scripts execute post-load, and unbind the load listener after execution ({ once: true }).
+         Benchmark: Guarantees below-the-fold background image hydration without lingering listeners. */
+      if (document.readyState === 'complete') {
+        document.documentElement.classList.add('loaded');
+      } else {
+        addEventListener('load', () => document.documentElement.classList.add('loaded'), {
+          once: true,
+        });
+      }
     </script>
 
     <style>
@@ -258,7 +276,7 @@ const { title, description, ogTitle, shareUrl, canonicalUrl, robots, showAurora 
         white-space: nowrap;
       }
 
-      .sr-only.focus-visible:focus {
+      .sr-only.focus-visible:focus-visible {
         clip: auto;
         height: auto;
         margin: auto;
