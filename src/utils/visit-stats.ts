@@ -7,6 +7,7 @@ export type VisitGlance = {
   uniqueVisitorsDoD: number | null;
   uniqueVisitorsWoW: number | null;
   uniqueVisitorsMoM: number | null;
+  uniqueVisitorsQoQ: number | null;
   uniqueVisitorsYoY: number | null;
 };
 
@@ -118,9 +119,13 @@ export function parseVisitGlance(payload: unknown): VisitGlance | null {
   const unique7dPrev = asFiniteNumber(valueFromRow(row, columnMap, 'unique_visitors_7d_prev', 7));
   const unique30d = asFiniteNumber(valueFromRow(row, columnMap, 'unique_visitors_30d', 8));
   const unique30dPrev = asFiniteNumber(valueFromRow(row, columnMap, 'unique_visitors_30d_prev', 9));
-  const unique365d = asFiniteNumber(valueFromRow(row, columnMap, 'unique_visitors_365d', 10));
+  const unique90d = asFiniteNumber(valueFromRow(row, columnMap, 'unique_visitors_90d', 10));
+  const unique90dPrev = asFiniteNumber(
+    valueFromRow(row, columnMap, 'unique_visitors_90d_prev', 11)
+  );
+  const unique365d = asFiniteNumber(valueFromRow(row, columnMap, 'unique_visitors_365d', 12));
   const unique365dPrev = asFiniteNumber(
-    valueFromRow(row, columnMap, 'unique_visitors_365d_prev', 11)
+    valueFromRow(row, columnMap, 'unique_visitors_365d_prev', 13)
   );
 
   if (
@@ -142,6 +147,7 @@ export function parseVisitGlance(payload: unknown): VisitGlance | null {
     uniqueVisitorsDoD: percentChange(unique1d, unique1dPrev),
     uniqueVisitorsWoW: percentChange(uniqueVisitors7d, unique7dPrev),
     uniqueVisitorsMoM: percentChange(unique30d, unique30dPrev),
+    uniqueVisitorsQoQ: percentChange(unique90d, unique90dPrev),
     uniqueVisitorsYoY: percentChange(unique365d, unique365dPrev),
   };
 }
@@ -205,6 +211,7 @@ export const PERIOD_WORDS = {
   DoD: 'day over day',
   WoW: 'week over week',
   MoM: 'month over month',
+  QoQ: 'quarter over quarter',
   YoY: 'year over year',
 } as const;
 
@@ -212,6 +219,7 @@ const PERIOD_FIELDS = {
   DoD: 'uniqueVisitorsDoD',
   WoW: 'uniqueVisitorsWoW',
   MoM: 'uniqueVisitorsMoM',
+  QoQ: 'uniqueVisitorsQoQ',
   YoY: 'uniqueVisitorsYoY',
 } as const satisfies Record<keyof typeof PERIOD_WORDS, keyof VisitGlance>;
 
