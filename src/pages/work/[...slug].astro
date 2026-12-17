@@ -57,7 +57,9 @@ const schema = entry
               ? 'IFS Design System | Product Manager, Developer Experience at IFS'
               : entry.id === 'user-behavior-analytics'
                 ? 'User behavior analytics | Product Manager, Developer Experience at IFS'
-                : `${entry.data.title} | Alexander Härenstam`,
+                : entry.id === 'master-thesis'
+                  ? "Chalmers master's thesis | Product Manager, Developer Experience at IFS"
+                  : `${entry.data.title} | Alexander Härenstam`,
           description: entry.data.metaDescription,
           breadcrumb: {
             '@type': 'BreadcrumbList',

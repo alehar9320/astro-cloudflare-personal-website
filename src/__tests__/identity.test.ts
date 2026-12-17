@@ -1742,8 +1742,7 @@ describe('identity copy', () => {
             entry.id === 'ifs-design-system'
               ? 'IFS Design System | Product Manager, Developer Experience at IFS'
               : entry.id === 'user-behavior-analytics'
-                ? 'User behavior analytics | Product Manager, Developer Experience at IFS'
-                : \`\${entry.data.title} | Alexander Härenstam\`,`
+                ? 'User behavior analytics | Product Manager, Developer Experience at IFS'`
     );
     expect(slug).toContain("'@type': 'CreativeWork'");
     expect(slug).toContain(
@@ -1764,8 +1763,7 @@ describe('identity copy', () => {
             entry.id === 'ifs-design-system'
               ? 'IFS Design System | Product Manager, Developer Experience at IFS'
               : entry.id === 'user-behavior-analytics'
-                ? 'User behavior analytics | Product Manager, Developer Experience at IFS'
-                : \`\${entry.data.title} | Alexander Härenstam\`,`
+                ? 'User behavior analytics | Product Manager, Developer Experience at IFS'`
     );
     expect(slug).toContain("'@type': 'CreativeWork'");
     expect(slug).toContain(
@@ -1778,6 +1776,7 @@ describe('identity copy', () => {
   it('lets the AI coding copilots JSON-LD WebPage.name stay Alexander Härenstam', () => {
     const slug = readFileSync('src/pages/work/[...slug].astro', 'utf8');
     expect(slug).toContain("'@type': 'WebPage'");
+    expect(slug).toContain('${entry.data.title} | Alexander Härenstam');
     expect(slug).toContain(
       `'@type': 'WebPage',
           '@id': \`https://me.alehar.workers.dev/work/\${entry.id}/#webpage\`,
@@ -1786,8 +1785,7 @@ describe('identity copy', () => {
             entry.id === 'ifs-design-system'
               ? 'IFS Design System | Product Manager, Developer Experience at IFS'
               : entry.id === 'user-behavior-analytics'
-                ? 'User behavior analytics | Product Manager, Developer Experience at IFS'
-                : \`\${entry.data.title} | Alexander Härenstam\`,`
+                ? 'User behavior analytics | Product Manager, Developer Experience at IFS'`
     );
     expect(slug).not.toContain(
       "entry.id === 'ai-coding-copilots'\n                ? 'Internal AI coding copilots | Product Manager, Developer Experience at IFS'"
@@ -2713,6 +2711,20 @@ describe('identity copy', () => {
     expect(chat).not.toContain('mailto:');
   });
 
+  it('keeps master-thesis WebPage.name IFS role in JSON-LD schema', () => {
+    const src = readFileSync('src/pages/work/[...slug].astro', 'utf8');
+    expect(src).toContain("entry.id === 'master-thesis'");
+    expect(src).toContain(
+      '"Chalmers master\'s thesis | Product Manager, Developer Experience at IFS"'
+    );
+    expect(src).toContain("'@type': 'WebPage'");
+    expect(src).toContain("'@type': 'CreativeWork'");
+    const creativeAt = src.indexOf("'@type': 'CreativeWork'");
+    expect(creativeAt).toBeGreaterThan(0);
+    const creativeBlock = src.slice(creativeAt, creativeAt + 200);
+    expect(creativeBlock).toContain('name: entry.data.title');
+  });
+
   it('keeps chat suggestion chips at 44px height with a visible focus ring', () => {
     const chat = readFileSync('src/components/Chat.astro', 'utf8');
     expect(chat).toContain('id="chat-suggestions"');
@@ -2847,6 +2859,27 @@ describe('identity copy', () => {
     expect(contact).not.toContain('mailto:');
     expect(contact).toContain('min-height: 44px');
     expect(contact).toContain('min-width: 44px');
+  });
+
+  it('keeps theme toggle keyboard focus-visible and Toggle theme label', () => {
+    const nav = readFileSync('src/components/Nav.astro', 'utf8');
+    const toggle = readFileSync('src/components/ThemeToggle.astro', 'utf8');
+    expect(nav).toContain("import ThemeToggle from './ThemeToggle.astro';");
+    expect(nav).toContain('<ThemeToggle />');
+    expect(nav).toContain('https://www.linkedin.com/in/alehar');
+    expect(nav).not.toContain('mailto:');
+    expect(toggle).toContain('aria-label="Toggle theme"');
+    expect(toggle).toContain('<button type="button"');
+    expect(toggle).toContain('button:focus-visible {');
+    const focusAt = toggle.indexOf('button:focus-visible {');
+    expect(focusAt).toBeGreaterThan(0);
+    const focusBlock = toggle.slice(focusAt, toggle.indexOf('}', focusAt));
+    expect(focusBlock).toContain('outline: 2px solid var(--accent-regular)');
+    expect(focusBlock).toContain('outline-offset: -2px');
+    expect(toggle).toContain("button.setAttribute('aria-pressed', String(dark))");
+    expect(toggle).toContain(
+      "button.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} theme`)"
+    );
   });
 
   it('keeps footer text links with a visible focus ring', () => {
