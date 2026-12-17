@@ -123,6 +123,19 @@ describe('identity copy', () => {
     expect((home.match(/class="hero-dek"/g) || []).length).toBe(1);
   });
 
+  it('home hero dek drops Industrial AI copilots trust tax (#1044)', () => {
+    const home = readFileSync('src/pages/index.astro', 'utf8');
+    expect(home).toContain(
+      '<p class="hero-dek">Design systems, developer platforms, and Industrial AI.</p>'
+    );
+    expect(home).not.toContain(
+      '<p class="hero-dek">Design systems, developer platforms, and Industrial AI copilots.</p>'
+    );
+    expect(home).toContain('Design system, copilots, and analytics.');
+    expect(home).toContain('https://www.linkedin.com/in/alehar/');
+    expect(home).not.toContain('mailto:');
+  });
+
   it('keeps the chat FAB off Earlier work and the biography timeline on a phone', () => {
     const work = readFileSync('src/pages/work.astro', 'utf8');
     const bio = readFileSync('src/pages/biography.astro', 'utf8');
@@ -2706,6 +2719,15 @@ describe('identity copy', () => {
     expect(work).toContain("import ContactCTA from '../components/ContactCTA.astro';");
   });
 
+  it('hides Live badge in open chat on desktop and mobile (quieter Live)', () => {
+    const chat = readFileSync('src/components/Chat.astro', 'utf8');
+    expect(chat).toContain('id="chat-live"');
+    expect(chat).toContain('id="chat-live-label"');
+    expect(chat).toMatch(/is-open[\s\S]*#chat-live[\s\S]*display:\s*none/);
+    expect(chat).toContain('id="status-announcer"');
+    expect(chat).not.toContain('mailto:');
+  });
+
   it('keeps master-thesis WebPage.name IFS role in JSON-LD schema', () => {
     const src = readFileSync('src/pages/work/[...slug].astro', 'utf8');
     expect(src).toContain("entry.id === 'master-thesis'");
@@ -2856,17 +2878,15 @@ describe('identity copy', () => {
     expect(contact).toContain('min-width: 44px');
   });
 
-  it('home hero dek drops Industrial AI copilots trust tax (#1044)', () => {
-    const home = readFileSync('src/pages/index.astro', 'utf8');
-    expect(home).toContain(
-      '<p class="hero-dek">Design systems, developer platforms, and Industrial AI.</p>'
+  it('wraps earlier-work title and dek in one continue (#1026)', () => {
+    const page = readFileSync('src/pages/work.astro', 'utf8');
+    // Title + blurb must share one anchor in the earlier map (not sibling <p> outside <a>).
+    expect(page).toMatch(
+      /earlier\.map[\s\S]*?<a[\s\S]*?\{project\.data\.title\}[\s\S]*?\{earlierBlurb\[project\.id\]\}[\s\S]*?<\/a>/
     );
-    expect(home).not.toContain(
-      '<p class="hero-dek">Design systems, developer platforms, and Industrial AI copilots.</p>'
-    );
-    expect(home).toContain('Design system, copilots, and analytics.');
-    expect(home).toContain('https://www.linkedin.com/in/alehar/');
-    expect(home).not.toContain('mailto:');
+    expect(page).toContain('ai-coding-copilots');
+    expect(page).toContain('<ContactCTA />');
+    expect(page).toContain('proof-card');
   });
 
   it('keeps theme toggle keyboard focus-visible and Toggle theme label', () => {
