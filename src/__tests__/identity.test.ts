@@ -2702,6 +2702,15 @@ describe('identity copy', () => {
     expect(work).toContain("import ContactCTA from '../components/ContactCTA.astro';");
   });
 
+  it('hides Live badge in open chat on desktop and mobile (quieter Live)', () => {
+    const chat = readFileSync('src/components/Chat.astro', 'utf8');
+    expect(chat).toContain('id="chat-live"');
+    expect(chat).toContain('id="chat-live-label"');
+    expect(chat).toMatch(/is-open[\s\S]*#chat-live[\s\S]*display:\s*none/);
+    expect(chat).toContain('id="status-announcer"');
+    expect(chat).not.toContain('mailto:');
+  });
+
   it('keeps master-thesis WebPage.name IFS role in JSON-LD schema', () => {
     const src = readFileSync('src/pages/work/[...slug].astro', 'utf8');
     expect(src).toContain("entry.id === 'master-thesis'");
@@ -2861,6 +2870,27 @@ describe('identity copy', () => {
     expect(page).toContain('ai-coding-copilots');
     expect(page).toContain('<ContactCTA />');
     expect(page).toContain('proof-card');
+  });
+
+  it('keeps theme toggle keyboard focus-visible and Toggle theme label', () => {
+    const nav = readFileSync('src/components/Nav.astro', 'utf8');
+    const toggle = readFileSync('src/components/ThemeToggle.astro', 'utf8');
+    expect(nav).toContain("import ThemeToggle from './ThemeToggle.astro';");
+    expect(nav).toContain('<ThemeToggle />');
+    expect(nav).toContain('https://www.linkedin.com/in/alehar');
+    expect(nav).not.toContain('mailto:');
+    expect(toggle).toContain('aria-label="Toggle theme"');
+    expect(toggle).toContain('<button type="button"');
+    expect(toggle).toContain('button:focus-visible {');
+    const focusAt = toggle.indexOf('button:focus-visible {');
+    expect(focusAt).toBeGreaterThan(0);
+    const focusBlock = toggle.slice(focusAt, toggle.indexOf('}', focusAt));
+    expect(focusBlock).toContain('outline: 2px solid var(--accent-regular)');
+    expect(focusBlock).toContain('outline-offset: -2px');
+    expect(toggle).toContain("button.setAttribute('aria-pressed', String(dark))");
+    expect(toggle).toContain(
+      "button.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} theme`)"
+    );
   });
 
   it('keeps footer text links with a visible focus ring', () => {
