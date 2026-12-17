@@ -3126,6 +3126,19 @@ describe('page and feed descriptions describe the page, not the hire CTA', () =>
     expect(page).not.toContain('mailto:');
     expect(page).toMatch(/\.timeline h3 a\s*\{[^}]*color:\s*inherit;/);
   });
+
+  it('keeps /okr/ kr-bar forced-colors CanvasText and Highlight', () => {
+    const okr = readFileSync('src/pages/okr.astro', 'utf8');
+    expect(okr).toContain('@media (forced-colors: active)');
+    expect(okr).toContain('.kr-bar');
+    expect(okr).toContain('.kr-bar-fill');
+    expect(okr).toMatch(
+      /@media\s*\(forced-colors:\s*active\)\s*\{[\s\S]*?\.kr-bar\s*\{[\s\S]*?border:\s*1px solid CanvasText/
+    );
+    expect(okr).toMatch(
+      /@media\s*\(forced-colors:\s*active\)\s*\{[\s\S]*?\.kr-bar-fill\s*\{[\s\S]*?background-color:\s*Highlight/
+    );
+  });
 });
 
 describe('product manifesto stays dark (Nick)', () => {
