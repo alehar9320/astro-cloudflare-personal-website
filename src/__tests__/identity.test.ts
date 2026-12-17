@@ -2704,6 +2704,17 @@ describe('identity copy', () => {
     expect(work).toContain("import ContactCTA from '../components/ContactCTA.astro';");
   });
 
+  it('keeps chat suggestion chips at 44px height with a visible focus ring', () => {
+    const chat = readFileSync('src/components/Chat.astro', 'utf8');
+    expect(chat).toContain('id="chat-suggestions"');
+    expect(chat).toContain('class="chat-suggestion"');
+    expect(chat).toMatch(/\.chat-suggestion\s*\{[\s\S]*?min-height:\s*44px;/);
+    expect(chat).toMatch(
+      /\.chat-suggestion:focus-visible\s*\{[\s\S]*?outline:\s*2px\s+solid\s+var\(--accent-regular\);[\s\S]*?outline-offset:\s*2px;/
+    );
+    expect(chat).not.toContain('mailto:');
+  });
+
   it('keeps nav social icon links with a visible focus ring', () => {
     const nav = readFileSync('src/components/Nav.astro', 'utf8');
     expect(nav).toMatch(
