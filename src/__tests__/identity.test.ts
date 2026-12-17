@@ -3654,4 +3654,642 @@ describe('product manifesto stays dark (Nick)', () => {
     );
     expect(manifesto).toContain("Astro.redirect('/404/')");
   });
+
+  it('keeps aurora on home only via showAurora (#1009)', () => {
+    const layout = readFileSync('src/layouts/BaseLayout.astro', 'utf8');
+    const index = readFileSync('src/pages/index.astro', 'utf8');
+    const work = readFileSync('src/pages/work.astro', 'utf8');
+    expect(layout).toContain('showAurora');
+    expect(layout).toMatch(/showAurora\s*=\s*false/);
+    expect(layout).toMatch(/showAurora[\s\S]*class="aurora"|\{showAurora &&[\s\S]*aurora/);
+    expect(index).toContain('showAurora={true}');
+    expect(work).not.toContain('showAurora');
+    expect(layout).toContain('prefers-reduced-motion');
+    expect(layout).not.toContain('mailto:');
+  });
+
+  it('self-hosts Public Sans + Rubik woff2 with no Google Fonts (#889)', () => {
+    const head = readFileSync('src/components/MainHead.astro', 'utf8');
+    const css = readFileSync('src/styles/global.css', 'utf8');
+    expect(head).not.toContain('fonts.googleapis.com');
+    expect(head).not.toContain('fonts.gstatic.com');
+    expect(head).toContain('rel="preload"');
+    expect(head).toContain('as="font"');
+    expect(head).toContain('type="font/woff2"');
+    expect(head).toContain('href="/fonts/public-sans-400.woff2"');
+    expect(head).toContain('href="/fonts/rubik-600.woff2"');
+    expect(head).not.toContain('public-sans-400-italic');
+    expect(head).not.toContain('public-sans-700');
+    expect(head).not.toContain('rubik-500');
+    expect(css).toContain('@font-face');
+    expect(css).toContain("url('/fonts/public-sans-400.woff2')");
+    expect(css).toContain("url('/fonts/public-sans-400-italic.woff2')");
+    expect(css).toContain("url('/fonts/public-sans-700.woff2')");
+    expect(css).toContain("url('/fonts/rubik-500.woff2')");
+    expect(css).toContain("url('/fonts/rubik-600.woff2')");
+    expect(css).toContain('font-display: swap');
+    expect(css).toContain('size-adjust: 100%');
+    expect(css).toContain("--font-body: 'Public Sans', var(--font-system);");
+    expect(css).toContain('--font-brand: Rubik, var(--font-system);');
+    expect(existsSync('public/fonts/public-sans-400.woff2')).toBe(true);
+    expect(existsSync('public/fonts/public-sans-400-italic.woff2')).toBe(true);
+    expect(existsSync('public/fonts/public-sans-700.woff2')).toBe(true);
+    expect(existsSync('public/fonts/rubik-500.woff2')).toBe(true);
+    expect(existsSync('public/fonts/rubik-600.woff2')).toBe(true);
+  });
+
+  it('loads a tiny chat avatar instead of portrait.png in the composer', () => {
+    const chat = readFileSync('src/components/Chat.astro', 'utf8');
+    const head = readFileSync('src/components/MainHead.astro', 'utf8');
+    expect(chat).toContain('id="chat-form"');
+    expect(chat).toContain('class="chat-header-avatar"');
+    expect(chat).toContain('src="/assets/chat-avatar.webp"');
+    expect(chat).toContain('width="40"');
+    expect(chat).toContain('height="40"');
+    expect(chat).toContain('alt=""');
+    expect(chat).toContain('decoding="async"');
+    expect(chat).not.toContain('src="/assets/portrait.png"');
+    expect(chat).not.toContain('.avif');
+    expect(chat).not.toMatch(/chat-header-avatar[\s\S]*loading="lazy"/);
+    expect(existsSync('public/assets/chat-avatar.webp')).toBe(true);
+    expect(readFileSync('public/assets/chat-avatar.webp').byteLength).toBeLessThanOrEqual(8192);
+    expect(existsSync('public/assets/portrait.png')).toBe(true);
+    expect(head).toContain("shareImage = 'https://me.alehar.workers.dev/assets/portrait.png'");
+  });
+
+  it('shows visible (opens in a new tab) on footer external target=_blank links (#1162)', () => {
+    const footer = readFileSync('src/components/Footer.astro', 'utf8');
+    const warning = '(opens in a new tab)';
+    const anchors = [
+      'https://www.google.com/maps/place/Stockholm/',
+      'https://www.google.com/maps/place/Sweden/',
+      'https://www.linkedin.com/in/alehar/',
+      'https://blog.ifs.com/author/alexander-harenstam/',
+      'https://github.com/alehar9320',
+    ];
+    for (const href of anchors) {
+      const i = footer.indexOf(`href="${href}"`);
+      expect(i).toBeGreaterThan(-1);
+      const slice = footer.slice(i, i + 280);
+      expect(slice).toContain('target="_blank"');
+      expect(slice).toContain('noopener noreferrer');
+      expect(slice).toContain(warning);
+      expect(slice).not.toMatch(/class="[^"]*sr-only[^"]*"[^>]*>\s*\(opens in a new tab\)/);
+    }
+    expect(footer).not.toContain('mailto:');
+  });
+
+  it('wraps earlier-work title and dek in one continue (#1026)', () => {
+    const page = readFileSync('src/pages/work.astro', 'utf8');
+    // Title + blurb must share one anchor in the earlier map (not sibling <p> outside <a>).
+    expect(page).toMatch(
+      /earlier\.map[\s\S]*?<a[\s\S]*?\{project\.data\.title\}[\s\S]*?\{earlierBlurb\[project\.id\]\}[\s\S]*?<\/a>/
+    );
+    expect(page).toContain('ai-coding-copilots');
+    expect(page).toContain('<ContactCTA />');
+    expect(page).toContain('proof-card');
+  });
+
+  it('keeps theme toggle keyboard focus-visible and Toggle theme label', () => {
+    const nav = readFileSync('src/components/Nav.astro', 'utf8');
+    const toggle = readFileSync('src/components/ThemeToggle.astro', 'utf8');
+    expect(nav).toContain("import ThemeToggle from './ThemeToggle.astro';");
+    expect(nav).toContain('<ThemeToggle />');
+    expect(nav).toContain('https://www.linkedin.com/in/alehar');
+    expect(nav).not.toContain('mailto:');
+    expect(toggle).toContain('aria-label="Toggle theme"');
+    expect(toggle).toContain('<button type="button"');
+    expect(toggle).toContain('button:focus-visible {');
+    const focusAt = toggle.indexOf('button:focus-visible {');
+    expect(focusAt).toBeGreaterThan(0);
+    const focusBlock = toggle.slice(focusAt, toggle.indexOf('}', focusAt));
+    expect(focusBlock).toContain('outline: 2px solid var(--accent-regular)');
+    expect(focusBlock).toContain('outline-offset: -2px');
+    expect(toggle).toContain("button.setAttribute('aria-pressed', String(dark))");
+    expect(toggle).toContain(
+      "button.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} theme`)"
+    );
+  });
+
+  it('keeps footer text links with a visible focus ring', () => {
+    const footer = readFileSync('src/components/Footer.astro', 'utf8');
+    expect(footer).toMatch(
+      /footer a:focus-visible\s*\{[\s\S]*?outline:\s*2px\s+solid\s+var\(--accent-regular\);[\s\S]*?outline-offset:\s*4px;/
+    );
+    expect(footer).toContain('href="/whats-new/"');
+    expect(footer).toContain('href="/this-site/"');
+    expect(footer).toContain('href="/roadmap/"');
+    expect(footer).toContain('href="/okr/"');
+    expect(footer).toContain('https://www.linkedin.com/in/alehar/');
+    expect(footer).not.toContain('mailto:');
+  });
+
+  it('gives thesis case a continue to IFS Design System after Outcome (#1022)', () => {
+    const md = readFileSync('src/content/work/master-thesis.md', 'utf8');
+    expect(md).toContain(
+      '<p class="case-continue"><a href="/work/ifs-design-system/">Continue to the IFS Design System case</a></p>'
+    );
+    const outcomeIdx = md.indexOf('## Outcome');
+    const continueIdx = md.indexOf('class="case-continue"');
+    expect(outcomeIdx).toBeGreaterThan(-1);
+    expect(continueIdx).toBeGreaterThan(outcomeIdx);
+    expect(md).not.toContain('mailto:');
+  });
+
+  it('gives analytics case a continue to IFS Design System (#1021)', () => {
+    const md = readFileSync('src/content/work/user-behavior-analytics.md', 'utf8');
+    expect(md).toContain(
+      '<p class="case-continue"><a href="/work/ifs-design-system/">Continue to the IFS Design System case</a></p>'
+    );
+    expect((md.match(/## Problem/g) || []).length).toBe(1);
+    expect((md.match(/## Approach/g) || []).length).toBe(1);
+    expect((md.match(/## Outcome/g) || []).length).toBe(1);
+    expect(md).not.toContain('mailto:');
+  });
+
+  it('keeps default third starter chip on Developer Experience not Industrial AI bet (#1056)', () => {
+    const chat = readFileSync('src/components/Chat.astro', 'utf8');
+    expect(chat).toContain('id="chat-suggestions"');
+    expect(chat).toContain("What's Developer Experience at IFS?");
+    expect(chat).not.toContain("What's the Industrial AI bet?");
+    expect(chat).toContain('What did the IFS Design System change?');
+    expect(chat).toContain('How do you work as a PM?');
+    expect(chat).toContain('How do I get in touch on LinkedIn?');
+    expect(chat).not.toContain('mailto:');
+  });
+
+  it('sets page-aware starter chips from pathname map (#1012)', () => {
+    const chat = readFileSync('src/components/Chat.astro', 'utf8');
+    const suggestionButtons = chat.match(/class="chat-suggestion"/g) || [];
+    expect(suggestionButtons.length).toBeGreaterThanOrEqual(3);
+    expect(chat).toContain('What did the IFS Design System change?');
+    expect(chat).toContain('How do you work as a PM?');
+    expect(chat).toContain("What's Developer Experience at IFS?");
+    expect(chat).not.toContain("What's the Industrial AI bet?");
+    expect(chat).toContain('location.pathname');
+    expect(chat).toContain("What's your path to DevEx at IFS?");
+    expect(chat).toContain('How do I get in touch on LinkedIn?');
+    expect(chat).not.toContain('mailto:');
+  });
+
+  it('names open-chat header AI twin (#1055)', () => {
+    const chat = readFileSync('src/components/Chat.astro', 'utf8');
+    expect(chat).toContain('<span class="chat-header-name">AI twin</span>');
+    expect(chat).not.toContain('<span class="chat-header-name"></span>');
+    expect(chat).toContain('id="chat-live-label"');
+    expect(chat).toContain('>Live</');
+    expect(chat).not.toContain('Ask Alexander');
+    expect(chat).not.toContain('mailto:');
+  });
+
+  it('quiets open-chat welcome p to AI honesty only (#1043)', () => {
+    const chat = readFileSync('src/components/Chat.astro', 'utf8');
+    expect(chat).toContain('welcome-message');
+    expect(chat).toContain("I'm an AI with his context. I can get things wrong.");
+    expect(chat).not.toContain('DevEx, Industrial AI, or background.');
+    expect(chat).not.toMatch(/<p>\s*DevEx,/);
+    expect(chat).toContain('id="chat-suggestions"');
+    expect(chat).not.toContain('mailto:');
+  });
+
+  it('hides Live badge in open chat on mobile (quieter Live)', () => {
+    const chat = readFileSync('src/components/Chat.astro', 'utf8');
+    expect(chat).toContain('id="chat-live"');
+    expect(chat).toContain('id="chat-live-label"');
+    expect(chat).toMatch(
+      /@media\s*\(\s*max-width:\s*49\.99em\s*\)[\s\S]*#chat-live[\s\S]*display:\s*none/
+    );
+    expect(chat).toContain('id="status-announcer"');
+    expect(chat).not.toContain('mailto:');
+  });
+
+  it('keeps site-title free of logo wobble chrome', () => {
+    const nav = readFileSync('src/components/Nav.astro', 'utf8');
+    expect(nav).not.toContain('enable_logo_wobble_v1');
+    expect(nav).not.toContain('isLogoWobbleEnabled');
+    expect(nav).not.toContain('logo-wobble');
+    expect(nav).not.toContain('keyframes wobble');
+    expect(nav).toContain('class="site-title"');
+  });
+
+  it('quiets this-site digital twin wording to AI (#1025)', () => {
+    const page = readFileSync('src/pages/this-site.astro', 'utf8');
+    expect(page).not.toMatch(/digital twin/i);
+    expect(page).toContain(
+      'The chat at the bottom is AI with his context. It can get things wrong. It is not him.'
+    );
+  });
+
+  it('keeps MainHead default title as Alexander Härenstam | Product Manager, Developer Experience at IFS', () => {
+    const head = readFileSync('src/components/MainHead.astro', 'utf8');
+    expect(head).toContain(
+      "title = 'Alexander Härenstam | Product Manager, Developer Experience at IFS'"
+    );
+    expect(head).toContain('<title>{title}</title>');
+    expect(head).not.toContain('mailto:');
+  });
+
+  it("lets What's New in the this-site sentence open /whats-new/ same tab", () => {
+    const page = readFileSync('src/pages/this-site.astro', 'utf8');
+    expect(page).toContain('<a href="/whats-new/">What\'s New</a>');
+    expect(page).toContain('is what you can see on this site lately.');
+    const linkAt = page.indexOf('<a href="/whats-new/">What\'s New</a>');
+    expect(linkAt).toBeGreaterThanOrEqual(0);
+    const near = page.slice(Math.max(0, linkAt - 120), linkAt + 160);
+    expect(near).not.toContain('min-height: 44px');
+    expect(near).not.toContain('min-width: 44px');
+    expect(near).not.toContain('target="_blank"');
+    expect(page).not.toContain('mailto:');
+    expect(page.indexOf('<ContactCTA />')).toBeGreaterThan(page.indexOf('</main>'));
+    const cta = readFileSync('src/components/ContactCTA.astro', 'utf8');
+    expect(cta).toContain('https://www.linkedin.com/in/alehar/');
+  });
+
+  it('gives #chat-input accessible name Message and keeps Send message', () => {
+    const chat = readFileSync('src/components/Chat.astro', 'utf8');
+    const inputAt = chat.indexOf('id="chat-input"');
+    expect(inputAt).toBeGreaterThanOrEqual(0);
+    const near = chat.slice(Math.max(0, inputAt - 80), inputAt + 200);
+    expect(near).toContain('<input');
+    expect(near).toContain('type="text"');
+    expect(near).toContain('placeholder="Message…"');
+    expect(near).toContain('aria-label="Message"');
+    expect(chat).toContain('id="chat-send"');
+    expect(chat).toContain('aria-label="Send message"');
+  });
+
+  it('gives the IFS case one onward read to the copilots case (next-case)', () => {
+    const slug = readFileSync('src/pages/work/[...slug].astro', 'utf8');
+    // Whitespace-tolerant: Prettier may wrap the link text onto its own line.
+    const linkAt = slug.search(
+      /href="\/work\/ai-coding-copilots\/"\s*>\s*Next:\s+Internal AI coding copilots/
+    );
+    const mainEnd = slug.indexOf('</main>');
+    expect(linkAt).toBeGreaterThan(-1);
+    expect(linkAt).toBeLessThan(mainEnd);
+    expect(slug).toContain("entry.id === 'ifs-design-system' && (");
+    expect(slug).toContain('class="next-case"');
+    expect(slug.indexOf('<ContactCTA />')).toBeGreaterThan(mainEnd);
+  });
+
+  it('gives Biography copilots mention a continue to the copilots case', () => {
+    const bio = readFileSync('src/pages/biography.astro', 'utf8');
+    expect(bio).toMatch(
+      /<a href="\/work\/ai-coding-copilots\/"\s*>internal AI coding copilots<\/a\s*>/
+    );
+    expect(bio).toContain('href="/work/ifs-design-system/"');
+    expect(bio).toContain('linkedin.com/in/alehar');
+    expect(bio).not.toContain('mailto:');
+  });
+
+  it('exposes window.posthog after idle init so hire Contact card can capture (#hire-ph)', () => {
+    const ph = readFileSync('src/components/PostHog.astro', 'utf8');
+    expect(ph).toContain("await import('posthog-js')");
+    expect(ph).toContain('posthog.init(');
+    expect(ph).toMatch(/window\.posthog\s*=\s*posthog/);
+    expect(ph).toContain('PUBLIC_POSTHOG_KEY');
+    expect(ph).toContain('requestIdleCallback');
+    expect(ph).not.toMatch(/^import\s+.*from\s+['"]posthog-js['"]/m);
+  });
+
+  it('footer colophon has no visitor visit-count control (#1045)', () => {
+    const footer = readFileSync('src/components/Footer.astro', 'utf8');
+    expect(footer).toContain('class="colophon"');
+    expect(footer).toContain("What's New");
+    expect(footer).toContain('This site');
+    expect(footer).toContain("What's next");
+    expect(footer).toContain('Site success');
+    expect(footer).not.toContain('data-visit-stats');
+    expect(footer).not.toContain('data-visit-count');
+    expect(footer).not.toContain('visit-glance-panel');
+    expect(footer).not.toContain('/api/visits');
+    expect(footer).toContain('https://www.linkedin.com/in/alehar/');
+    expect(footer).not.toContain('mailto:');
+  });
+
+  it('keeps nav text links with a visible focus ring', () => {
+    const nav = readFileSync('src/components/Nav.astro', 'utf8');
+    expect(nav).toMatch(
+      /\.link:focus-visible\s*\{[\s\S]*?outline:\s*2px\s+solid\s+var\(--accent-regular\);[\s\S]*?outline-offset:\s*4px;/
+    );
+    expect(nav).toContain('class="link"');
+    expect(nav).toContain("href: '/work/'");
+    expect(nav).toContain("href: '/biography/'");
+    expect(nav).toContain("href: '/contact/'");
+    expect(nav).not.toContain('mailto:');
+  });
+
+  it('keeps analytics case Get in touch in chrome/footer, not under the H1 (#929)', () => {
+    const slug = readFileSync('src/pages/work/[...slug].astro', 'utf8');
+    const cta = readFileSync('src/components/ContactCTA.astro', 'utf8');
+    const headerStart = slug.indexOf('<header>');
+    const headerEnd = slug.indexOf('</header>');
+    expect(headerStart).toBeGreaterThan(-1);
+    expect(headerEnd).toBeGreaterThan(headerStart);
+    const header = slug.slice(headerStart, headerEnd);
+    expect(header).toContain('<Hero');
+    expect(header).not.toContain('<ContactCTA');
+    expect(slug).toContain('<ContactCTA />');
+    expect(slug.indexOf('<ContactCTA />')).toBeGreaterThan(headerEnd);
+    expect(cta).toContain('https://www.linkedin.com/in/alehar/');
+    expect(cta).not.toContain('mailto:');
+  });
+});
+
+describe('chat open stage clears the header nav (#939 follow-up)', () => {
+  const chat = readFileSync('src/components/Chat.astro', 'utf8');
+
+  it('desktop open stage top comes from --chat-stage-top with a 5rem fallback', () => {
+    expect(chat).toMatch(
+      /@media \(min-width: 50em\) \{\s*\.chat-container\.is-open:not\(\.is-prominent\) \{\s*inset: var\(--chat-stage-top, 5rem\) 0 0 0;/
+    );
+    expect(chat).not.toContain('inset: 5rem 0 0 0;');
+  });
+
+  it('measures the header row bottom before the chat opens', () => {
+    expect(chat).toContain("'nav .menu-header'");
+    expect(chat).toContain("'#menu-content .nav-items'");
+    expect(chat).toContain("'#menu-content .menu-footer'");
+    expect(chat).toContain("chatContainer.style.setProperty('--chat-stage-top'");
+    expect(chat).toContain('const CHAT_STAGE_MIN_PX = 80;');
+    expect(chat).toMatch(/if \(expand\) \{\s*syncChatStageTop\(\);/);
+  });
+
+  it('keeps phone open chat full page', () => {
+    expect(chat).toMatch(
+      /@media \(max-width: 49\.99em\) \{[\s\S]*?\.chat-container\.is-open:not\(\.is-prominent\) \{\s*inset: 0;\s*padding-top: 0;[\s\S]*?height: 100dvh;/
+    );
+  });
+});
+
+describe('hire hint is just LinkedIn everywhere (#990 / #761 Eden copy lock)', () => {
+  // Tests legitimately keep the old copy in negative assertions, so skip them.
+  const isTestPath = (path: string) =>
+    path.split(/[\\/]/).includes('__tests__') || /\.(test|spec)\.[cm]?[jt]sx?$/.test(path);
+
+  const listSourceFiles = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const path = join(dir, entry.name);
+      if (isTestPath(path)) return [];
+      return entry.isDirectory() ? listSourceFiles(path) : [path];
+    });
+
+  it('no file under src/ says replies from me', () => {
+    const sources = listSourceFiles('src');
+    expect(sources).toContain(join('src', 'components', 'ContactCTA.astro'));
+    const offenders = sources.filter((path) =>
+      /replies\s+from\s+me/i.test(readFileSync(path, 'utf8'))
+    );
+    expect(offenders).toEqual([]);
+  });
+});
+
+describe('chat open stage follows the header on scroll (#1633 follow-up)', () => {
+  const chat = readFileSync('src/components/Chat.astro', 'utf8');
+
+  it('recomputes the open stage top on a passive, rAF-throttled scroll listener', () => {
+    expect(chat).toMatch(
+      /if \(expand\) \{\s*syncChatStageTop\(\);\s*window\.addEventListener\('scroll', onChatStageScroll, \{ passive: true \}\);/
+    );
+    expect(chat).toMatch(
+      /function onChatStageScroll\(\) \{\s*if \(chatStageScrollFrame\) return;\s*chatStageScrollFrame = requestAnimationFrame\(\(\) => \{\s*chatStageScrollFrame = 0;\s*syncChatStageTop\(\);/
+    );
+  });
+
+  it('removes the scroll listener and cancels a pending frame when chat closes', () => {
+    expect(chat).toMatch(
+      /function unbindChatStageScroll\(\) \{\s*window\.removeEventListener\('scroll', onChatStageScroll\);\s*if \(chatStageScrollFrame\) \{\s*cancelAnimationFrame\(chatStageScrollFrame\);/
+    );
+    expect(chat).toMatch(/\} else \{\s*unbindChatStageScroll\(\);\s*\}\s*\};/);
+  });
+});
+
+describe('/work/ hire door is the counted ContactCTA (#1109 follow-up)', () => {
+  const work = readFileSync('src/pages/work.astro', 'utf8');
+  const cta = readFileSync('src/components/ContactCTA.astro', 'utf8');
+
+  it('ContactCTA on /work/ carries hire_cta_click / contact_cta', () => {
+    expect(work).toContain('<ContactCTA />');
+    expect(cta).toContain('data-hire-event="hire_cta_click"');
+    expect(cta).toContain('data-hire-surface="contact_cta"');
+  });
+});
+
+describe('/work/ Earlier work ends on the normal section rhythm (#1109 follow-up)', () => {
+  const work = readFileSync('src/pages/work.astro', 'utf8');
+
+  it('drops the phone FAB-clearance bottom padding on .earlier (ContactCTA clears the FAB)', () => {
+    const earlierRule = work.match(/\n {2}\.earlier \{[^}]*\}/)?.[0] ?? '';
+    expect(earlierRule).toContain('display: flex;');
+    expect(earlierRule).not.toContain('padding-bottom: var(--chat-fab-clearance)');
+    expect(earlierRule).toContain('padding-right: var(--chat-fab-clearance);');
+  });
+});
+
+describe('IFS Design System case hire is counted from chrome only (#979)', () => {
+  const ds = readFileSync('src/content/work/ifs-design-system.md', 'utf8');
+  const slug = readFileSync('src/pages/work/[...slug].astro', 'utf8');
+  const cta = readFileSync('src/components/ContactCTA.astro', 'utf8');
+
+  it('has no in-body LinkedIn link; ContactCTA after </main> carries hire_cta_click / contact_cta', () => {
+    expect(ds).not.toMatch(/<a [^>]*linkedin\.com/);
+    expect(ds).not.toContain('Get in touch on LinkedIn');
+    expect(slug.indexOf('<ContactCTA />')).toBeGreaterThan(slug.indexOf('</main>'));
+    expect(cta).toMatch(/\bhref="https:\/\/www\.linkedin\.com\/in\/alehar\/"/);
+    expect(cta).toContain('data-hire-event="hire_cta_click"');
+    expect(cta).toContain('data-hire-surface="contact_cta"');
+  });
+});
+
+describe('every hire surface the site emits is a known HireSurface', () => {
+  const analytics = readFileSync('src/utils/hire-analytics.ts', 'utf8');
+  const union = analytics.match(/export type HireSurface =([^;]+);/)?.[1] ?? '';
+  const known = new Set([...union.matchAll(/(['"`])([^'"`]+)\1/g)].map((m) => m[2]));
+
+  const isTestPath = (path: string) =>
+    path.split(/[\\/]/).includes('__tests__') || /\.(test|spec)\.[cm]?[jt]sx?$/.test(path);
+
+  const listSourceFiles = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const path = join(dir, entry.name);
+      if (isTestPath(path)) return [];
+      return entry.isDirectory() ? listSourceFiles(path) : [path];
+    });
+
+  it('lists every data-hire-surface / surface / trackHireEvent value used in src/', () => {
+    const used = new Set<string>();
+    for (const path of listSourceFiles('src')) {
+      const text = readFileSync(path, 'utf8');
+      // Single, double or backtick quotes.
+      for (const re of [
+        /data-hire-surface=(?<q>["'`])(?<surface>[^"'`]+)\k<q>/g,
+        /\bsurface: (?<q>["'`])(?<surface>[^"'`]+)\k<q>/g,
+        /trackHireEvent\(\s*(["'`])[^"'`]+\1\s*,\s*(?<q>["'`])(?<surface>[^"'`]+)\k<q>\s*\)/g,
+      ]) {
+        for (const m of text.matchAll(re)) used.add(m.groups!.surface);
+      }
+    }
+    expect(known.size).toBeGreaterThan(0);
+    expect(used).toContain('404');
+    expect(used).toContain('fab');
+    // Direction: every used value must be listed. Listed-but-unused is allowed
+    // (case_study is legacy, kept for older PostHog data).
+    expect([...used].filter((surface) => !known.has(surface))).toEqual([]);
+    expect(known).toContain('case_study');
+  });
+});
+
+describe('work case meta descriptions describe the case, not the hire CTA', () => {
+  const caseFiles = readdirSync('src/content/work').filter((name) => name.endsWith('.md'));
+
+  it.each(caseFiles)('%s has a case meta description without Get in touch, 1-160 chars', (name) => {
+    const md = readFileSync(join('src/content/work', name), 'utf8');
+    const frontmatter = md.split('---')[1] ?? '';
+    const meta = frontmatter.match(/\nmetaDescription: >-\n {2}([^\n]+)\n/)?.[1]?.trim() ?? '';
+    const description = frontmatter.match(/\ndescription: \|\n {2}([^\n]+)\n/)?.[1]?.trim() ?? '';
+    expect(meta.length).toBeGreaterThan(0);
+    expect(meta.length).toBeLessThanOrEqual(160);
+    expect(meta).not.toMatch(/get in touch/i);
+    expect(meta).not.toMatch(/several millions|used by millions/i);
+    expect(description.length).toBeGreaterThan(0);
+    expect(description).not.toMatch(/get in touch/i);
+  });
+
+  it('covers all five case pages', () => {
+    expect(caseFiles).toHaveLength(5);
+  });
+});
+
+describe('page and feed descriptions describe the page, not the hire CTA', () => {
+  const isTestPath = (path: string) =>
+    path.split(/[\\/]/).includes('__tests__') || /\.(test|spec)\.[cm]?[jt]sx?$/.test(path);
+
+  const listSourceFiles = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const path = join(dir, entry.name);
+      if (isTestPath(path)) return [];
+      return entry.isDirectory() ? listSourceFiles(path) : [path];
+    });
+
+  // description= / description: / metaDescription: (quoted, template or YAML block)
+  // plus RSS <description>. On-page CTA copy (ContactCTA heading, biography line)
+  // is not a description and stays.
+  const descriptionPatterns = [
+    /\b(?:meta)?[dD]escription\s*[=:]\s*(?:\{`([^`]*)`\}|"([^"]*)"|'([^']*)'|`([^`]*)`|[|>]-?\n((?: {2}[^\n]*\n)+))/g,
+    /<description>([\s\S]*?)<\/description>/g,
+  ];
+
+  it('no meta, JSON-LD, feed or frontmatter description in src/ says Get in touch on LinkedIn', () => {
+    const hits: string[] = [];
+    let scanned = 0;
+    for (const path of listSourceFiles('src')) {
+      const text = readFileSync(path, 'utf8');
+      for (const re of descriptionPatterns) {
+        for (const m of text.matchAll(re)) {
+          const value = m.slice(1).find((g) => g !== undefined) ?? '';
+          scanned += 1;
+          if (/get in touch on linkedin/i.test(value)) hits.push(`${path}: ${value.trim()}`);
+        }
+      }
+    }
+    expect(scanned).toBeGreaterThan(20);
+    expect(hits).toEqual([]);
+  });
+
+  it('keeps LinkedIn hire copy in chrome ContactCTA, not in the Biography body (#1103)', () => {
+    const cta = readFileSync('src/components/ContactCTA.astro', 'utf8');
+    const bio = readFileSync('src/pages/biography.astro', 'utf8');
+    expect(cta).toContain('<h2>Get in touch on LinkedIn</h2>');
+    expect(cta).toContain('https://www.linkedin.com/in/alehar/');
+    const mainStart = bio.indexOf('<main');
+    const mainEnd = bio.indexOf('</main>');
+    expect(mainStart).toBeGreaterThan(-1);
+    expect(mainEnd).toBeGreaterThan(mainStart);
+    const bioMain = bio.slice(mainStart, mainEnd);
+    expect(bioMain).not.toContain('Get in touch');
+    expect(bioMain).not.toContain('linkedin.com/in/alehar');
+    expect(bio).not.toContain("Get in touch on{' '}");
+    expect(bio.indexOf('<ContactCTA />')).toBeGreaterThan(mainEnd);
+  });
+
+  it('keeps mobile Menu button aria-controls pointing at menu-content', () => {
+    const src = readFileSync('src/components/Nav.astro', 'utf8');
+    expect(src).toContain('id="menu-content"');
+    expect(src).toMatch(/<button class="menu-button"[^>]*aria-controls="menu-content"[^>]*>/);
+    expect(src).toMatch(/<button class="menu-button"[^>]*aria-expanded="false"[^>]*>/);
+    expect(src).toContain('<span class="sr-only">Menu</span>');
+  });
+
+  it('keeps theme toggle free of tactile press scale', () => {
+    const toggle = readFileSync('src/components/ThemeToggle.astro', 'utf8');
+    const flags = readFileSync('src/content/flags/config.json', 'utf8');
+    const config = readFileSync('src/content.config.ts', 'utf8');
+    expect(toggle).not.toContain('enable_theme_toggle_tactile_v1');
+    expect(toggle).not.toContain('isTactileEnabled');
+    expect(toggle).not.toContain('tactile-v1');
+    expect(toggle).not.toContain('scale(0.96)');
+    expect(flags).not.toContain('enable_theme_toggle_tactile_v1');
+    expect(config).not.toContain('enable_theme_toggle_tactile_v1');
+  });
+
+  it('quiets open-chat twin title to AI twin (#1016)', () => {
+    const chat = readFileSync('src/components/Chat.astro', 'utf8');
+    expect(chat).toMatch(/class="[^"]*\bwelcome-message\b/);
+    expect(chat).toMatch(/<h2>AI twin<\/h2>/);
+    expect(chat).not.toContain("<h2>Alexander's digital twin</h2>");
+    expect(chat).toContain('id="chat-live-label"');
+  });
+
+  it('gives copilots case a continue to IFS Design System (#1017)', () => {
+    const md = readFileSync('src/content/work/ai-coding-copilots.md', 'utf8');
+    expect(md).toContain(
+      '<p class="case-continue"><a href="/work/ifs-design-system/">Continue to the IFS Design System case</a></p>'
+    );
+    const body = md.replace(/^---\n[\s\S]*?\n---\n/, '');
+    expect(body).not.toBe(md);
+    expect((body.match(/February 2025/g) || []).length).toBe(1);
+    expect(md).not.toContain('mailto:');
+    expect(md).not.toContain('Get in touch');
+    expect(md).not.toContain('https://www.linkedin.com/in/alehar/');
+    expect(md).not.toMatch(/case-continue[^>]*pill|class="[^"]*\bpill\b/);
+  });
+
+  it('biography M.Sc. continues to master-thesis case', () => {
+    const page = readFileSync('src/pages/biography.astro', 'utf8');
+    expect(page).toMatch(
+      /<h3>\s*<a href=["']\/work\/master-thesis\/["']>\s*M\.Sc\. Management and Economics of Innovation\s*<\/a>\s*<\/h3>/
+    );
+    expect(page).toContain('href="/work/ifs-design-system/"');
+    expect(page).toContain('linkedin.com/in/alehar');
+    expect(page).not.toContain('mailto:');
+    expect(page).toMatch(/\.timeline h3 a\s*\{[^}]*color:\s*inherit;/);
+  });
+
+  it('keeps /okr/ kr-bar forced-colors CanvasText and Highlight', () => {
+    const okr = readFileSync('src/pages/okr.astro', 'utf8');
+    expect(okr).toContain('@media (forced-colors: active)');
+    expect(okr).toContain('.kr-bar');
+    expect(okr).toContain('.kr-bar-fill');
+    expect(okr).toMatch(
+      /@media\s*\(forced-colors:\s*active\)\s*\{[\s\S]*?\.kr-bar\s*\{[\s\S]*?border:\s*1px solid CanvasText/
+    );
+    expect(okr).toMatch(
+      /@media\s*\(forced-colors:\s*active\)\s*\{[\s\S]*?\.kr-bar-fill\s*\{[\s\S]*?background-color:\s*Highlight/
+    );
+  });
+});
+
+describe('product manifesto stays dark (Nick)', () => {
+  it('keeps enable_product_manifesto false and /experimental/manifesto/ redirects to /404/', () => {
+    const flags = JSON.parse(readFileSync('src/content/flags/config.json', 'utf8')) as {
+      enable_product_manifesto: boolean;
+    };
+    expect(flags.enable_product_manifesto).toBe(false);
+
+    const manifesto = readFileSync('src/pages/experimental/manifesto.astro', 'utf8');
+    expect(manifesto).toContain(
+      "if (!flags?.data.enable_product_manifesto) return Astro.redirect('/404/')"
+    );
+    expect(manifesto).toContain("Astro.redirect('/404/')");
+  });
 });
