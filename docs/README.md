@@ -4,21 +4,21 @@ Engineering documentation for this repo. Visitor copy lives on the live site ([h
 
 ## Index
 
-| Path | Role |
-| --- | --- |
+| Path                                                                                             | Role                                                                         |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
 | [adr/0001-cloudflare-production-render-jules.md](adr/0001-cloudflare-production-render-jules.md) | ADR: Cloudflare Workers = production; Render = Jules test env (not failover) |
-| [mcp.md](mcp.md) | MCP server setup for AI agents (Cursor and siblings) |
-| [zod-guidelines.md](zod-guidelines.md) | Zod schema-first / runtime validation practices |
-| [inspirations.md](inspirations.md) | Reference personal sites for design and structure (taste, not queue) |
+| [mcp.md](mcp.md)                                                                                 | MCP server setup for AI agents (Cursor and siblings)                         |
+| [zod-guidelines.md](zod-guidelines.md)                                                           | Zod schema-first / runtime validation practices                              |
+| [inspirations.md](inspirations.md)                                                               | Reference personal sites for design and structure (taste, not queue)         |
 
 ## Nearby (repo root)
 
-| Path | Role |
-| --- | --- |
-| [README.md](../README.md) | Human front door: what this is, how to run, how prod deploys |
-| [AGENTS.md](../AGENTS.md) | AI / agent source of truth |
-| [SECURITY.md](../SECURITY.md) | Vulnerability reports via LinkedIn |
-| GitHub Releases | Canonical changelog (prefer releases over root `CHANGELOG.md`) |
+| Path                          | Role                                                           |
+| ----------------------------- | -------------------------------------------------------------- |
+| [README.md](../README.md)     | Human front door: what this is, how to run, how prod deploys   |
+| [AGENTS.md](../AGENTS.md)     | AI / agent source of truth                                     |
+| [SECURITY.md](../SECURITY.md) | Vulnerability reports via LinkedIn                             |
+| GitHub Releases               | Canonical changelog (prefer releases over root `CHANGELOG.md`) |
 
 ## Locks (do not undo in docs)
 
