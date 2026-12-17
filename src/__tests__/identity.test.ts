@@ -2704,6 +2704,17 @@ describe('identity copy', () => {
     expect(work).toContain("import ContactCTA from '../components/ContactCTA.astro';");
   });
 
+  it('keeps chat suggestion chips at 44px height with a visible focus ring', () => {
+    const chat = readFileSync('src/components/Chat.astro', 'utf8');
+    expect(chat).toContain('id="chat-suggestions"');
+    expect(chat).toContain('class="chat-suggestion"');
+    expect(chat).toMatch(/\.chat-suggestion\s*\{[\s\S]*?min-height:\s*44px;/);
+    expect(chat).toMatch(
+      /\.chat-suggestion:focus-visible\s*\{[\s\S]*?outline:\s*2px\s+solid\s+var\(--accent-regular\);[\s\S]*?outline-offset:\s*2px;/
+    );
+    expect(chat).not.toContain('mailto:');
+  });
+
   it('keeps nav social icon links with a visible focus ring', () => {
     const nav = readFileSync('src/components/Nav.astro', 'utf8');
     expect(nav).toMatch(
@@ -2848,6 +2859,19 @@ describe('identity copy', () => {
     expect(toggle).toContain(
       "button.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} theme`)"
     );
+  });
+
+  it('keeps footer text links with a visible focus ring', () => {
+    const footer = readFileSync('src/components/Footer.astro', 'utf8');
+    expect(footer).toMatch(
+      /footer a:focus-visible\s*\{[\s\S]*?outline:\s*2px\s+solid\s+var\(--accent-regular\);[\s\S]*?outline-offset:\s*4px;/
+    );
+    expect(footer).toContain('href="/whats-new/"');
+    expect(footer).toContain('href="/this-site/"');
+    expect(footer).toContain('href="/roadmap/"');
+    expect(footer).toContain('href="/okr/"');
+    expect(footer).toContain('https://www.linkedin.com/in/alehar/');
+    expect(footer).not.toContain('mailto:');
   });
 
   it('gives thesis case a continue to IFS Design System after Outcome (#1022)', () => {
