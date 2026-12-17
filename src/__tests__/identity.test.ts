@@ -2704,6 +2704,15 @@ describe('identity copy', () => {
     expect(work).toContain("import ContactCTA from '../components/ContactCTA.astro';");
   });
 
+  it('code-splits posthog-js behind idle and key gate', () => {
+    const ph = readFileSync('src/components/PostHog.astro', 'utf8');
+    expect(ph).toContain("await import('posthog-js')");
+    expect(ph).toContain('requestIdleCallback');
+    expect(ph).toContain('PUBLIC_POSTHOG_KEY');
+    expect(ph).toMatch(/if\s*\(\s*!posthogKey\s*\)\s*return/);
+    expect(ph).not.toMatch(/from\s+['"]posthog-js['"]/);
+  });
+
   it('keeps plain content links keyboard focus-visible outline', () => {
     const css = readFileSync('src/styles/global.css', 'utf8');
     expect(css).toContain('a:not([class]):focus-visible');
