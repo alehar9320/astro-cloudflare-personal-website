@@ -2808,6 +2808,17 @@ describe('identity copy', () => {
     expect(contact).toContain('min-width: 44px');
   });
 
+  it('hides Live badge in open chat on mobile (quieter Live)', () => {
+    const chat = readFileSync('src/components/Chat.astro', 'utf8');
+    expect(chat).toContain('id="chat-live"');
+    expect(chat).toContain('id="chat-live-label"');
+    expect(chat).toMatch(
+      /@media\s*\(\s*max-width:\s*49\.99em\s*\)[\s\S]*#chat-live[\s\S]*display:\s*none/
+    );
+    expect(chat).toContain('id="status-announcer"');
+    expect(chat).not.toContain('mailto:');
+  });
+
   it('keeps site-title free of logo wobble chrome', () => {
     const nav = readFileSync('src/components/Nav.astro', 'utf8');
     expect(nav).not.toContain('enable_logo_wobble_v1');
