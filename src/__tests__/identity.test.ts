@@ -1742,8 +1742,7 @@ describe('identity copy', () => {
             entry.id === 'ifs-design-system'
               ? 'IFS Design System | Product Manager, Developer Experience at IFS'
               : entry.id === 'user-behavior-analytics'
-                ? 'User behavior analytics | Product Manager, Developer Experience at IFS'
-                : \`\${entry.data.title} | Alexander Härenstam\`,`
+                ? 'User behavior analytics | Product Manager, Developer Experience at IFS'`
     );
     expect(slug).toContain("'@type': 'CreativeWork'");
     expect(slug).toContain(
@@ -1764,8 +1763,7 @@ describe('identity copy', () => {
             entry.id === 'ifs-design-system'
               ? 'IFS Design System | Product Manager, Developer Experience at IFS'
               : entry.id === 'user-behavior-analytics'
-                ? 'User behavior analytics | Product Manager, Developer Experience at IFS'
-                : \`\${entry.data.title} | Alexander Härenstam\`,`
+                ? 'User behavior analytics | Product Manager, Developer Experience at IFS'`
     );
     expect(slug).toContain("'@type': 'CreativeWork'");
     expect(slug).toContain(
@@ -1778,6 +1776,7 @@ describe('identity copy', () => {
   it('lets the AI coding copilots JSON-LD WebPage.name stay Alexander Härenstam', () => {
     const slug = readFileSync('src/pages/work/[...slug].astro', 'utf8');
     expect(slug).toContain("'@type': 'WebPage'");
+    expect(slug).toContain('${entry.data.title} | Alexander Härenstam');
     expect(slug).toContain(
       `'@type': 'WebPage',
           '@id': \`https://me.alehar.workers.dev/work/\${entry.id}/#webpage\`,
@@ -1786,8 +1785,7 @@ describe('identity copy', () => {
             entry.id === 'ifs-design-system'
               ? 'IFS Design System | Product Manager, Developer Experience at IFS'
               : entry.id === 'user-behavior-analytics'
-                ? 'User behavior analytics | Product Manager, Developer Experience at IFS'
-                : \`\${entry.data.title} | Alexander Härenstam\`,`
+                ? 'User behavior analytics | Product Manager, Developer Experience at IFS'`
     );
     expect(slug).not.toContain(
       "entry.id === 'ai-coding-copilots'\n                ? 'Internal AI coding copilots | Product Manager, Developer Experience at IFS'"
@@ -2702,6 +2700,20 @@ describe('identity copy', () => {
     expect(work).toContain('<ContactCTA />'); // hire LinkedIn lives in chrome ContactCTA (#1104)
     expect(work).not.toContain('mailto:');
     expect(work).toContain("import ContactCTA from '../components/ContactCTA.astro';");
+  });
+
+  it('keeps master-thesis WebPage.name IFS role in JSON-LD schema', () => {
+    const src = readFileSync('src/pages/work/[...slug].astro', 'utf8');
+    expect(src).toContain("entry.id === 'master-thesis'");
+    expect(src).toContain(
+      '"Chalmers master\'s thesis | Product Manager, Developer Experience at IFS"'
+    );
+    expect(src).toContain("'@type': 'WebPage'");
+    expect(src).toContain("'@type': 'CreativeWork'");
+    const creativeAt = src.indexOf("'@type': 'CreativeWork'");
+    expect(creativeAt).toBeGreaterThan(0);
+    const creativeBlock = src.slice(creativeAt, creativeAt + 200);
+    expect(creativeBlock).toContain('name: entry.data.title');
   });
 
   it('keeps chat suggestion chips at 44px height with a visible focus ring', () => {
