@@ -2808,6 +2808,17 @@ describe('identity copy', () => {
     expect(contact).toContain('min-width: 44px');
   });
 
+  it('gives analytics case a continue to IFS Design System (#1021)', () => {
+    const md = readFileSync('src/content/work/user-behavior-analytics.md', 'utf8');
+    expect(md).toContain(
+      '<p class="case-continue"><a href="/work/ifs-design-system/">Continue to the IFS Design System case</a></p>'
+    );
+    expect((md.match(/## Problem/g) || []).length).toBe(1);
+    expect((md.match(/## Approach/g) || []).length).toBe(1);
+    expect((md.match(/## Outcome/g) || []).length).toBe(1);
+    expect(md).not.toContain('mailto:');
+  });
+
   it('keeps default third starter chip on Developer Experience not Industrial AI bet (#1056)', () => {
     const chat = readFileSync('src/components/Chat.astro', 'utf8');
     expect(chat).toContain('id="chat-suggestions"');
