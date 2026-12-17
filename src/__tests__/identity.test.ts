@@ -3077,6 +3077,20 @@ describe('identity copy', () => {
     expect(chat).not.toContain('mailto:');
   });
 
+  it('sets page-aware starter chips from pathname map (#1012)', () => {
+    const chat = readFileSync('src/components/Chat.astro', 'utf8');
+    const suggestionButtons = chat.match(/class="chat-suggestion"/g) || [];
+    expect(suggestionButtons.length).toBeGreaterThanOrEqual(3);
+    expect(chat).toContain('What did the IFS Design System change?');
+    expect(chat).toContain('How do you work as a PM?');
+    expect(chat).toContain("What's Developer Experience at IFS?");
+    expect(chat).not.toContain("What's the Industrial AI bet?");
+    expect(chat).toContain('location.pathname');
+    expect(chat).toContain("What's your path to DevEx at IFS?");
+    expect(chat).toContain('How do I get in touch on LinkedIn?');
+    expect(chat).not.toContain('mailto:');
+  });
+
   it('names open-chat header AI twin (#1055)', () => {
     const chat = readFileSync('src/components/Chat.astro', 'utf8');
     expect(chat).toContain('<span class="chat-header-name">AI twin</span>');
