@@ -2704,6 +2704,17 @@ describe('identity copy', () => {
     expect(work).toContain("import ContactCTA from '../components/ContactCTA.astro';");
   });
 
+  it('keeps nav social icon links with a visible focus ring', () => {
+    const nav = readFileSync('src/components/Nav.astro', 'utf8');
+    expect(nav).toMatch(
+      /\.social:focus-visible\s*\{[\s\S]*?outline:\s*2px\s+solid\s+var\(--accent-regular\);[\s\S]*?outline-offset:\s*4px;/
+    );
+    expect(nav).toContain("class:list={['social'");
+    expect(nav).toContain('<span class="sr-only">{label}</span>');
+    expect(nav).toContain('https://www.linkedin.com/in/alehar');
+    expect(nav).not.toContain('mailto:');
+  });
+
   it('locks home proof-card keyboard focus-visible ring', () => {
     const home = readFileSync('src/pages/index.astro', 'utf8');
     expect(home).toContain('class="proof-card"');
