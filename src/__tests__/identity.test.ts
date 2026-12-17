@@ -1423,6 +1423,24 @@ describe('identity copy', () => {
     expect(work).not.toContain('mailto:');
   });
 
+  it('reserves desktop /work/ proof-card min-height so Public Sans cannot CLS the IFS card (#888)', () => {
+    const work = readFileSync('src/pages/work.astro', 'utf8');
+    expect(work).toContain('href="/work/ifs-design-system/"');
+    expect(work).toContain('class="proof-card"');
+    expect(work.match(/min-height:\s*188px;/g)).toHaveLength(1);
+    const mobileStart = work.indexOf('@media (max-width: 49.99em)');
+    const desktopStart = work.indexOf('@media (min-width: 50em)', mobileStart);
+    expect(work.slice(mobileStart, desktopStart)).not.toContain('min-height: 188px');
+    const desktopEnd = work.indexOf(
+      '@media (min-width: 50em) and (max-height: 52em)',
+      desktopStart
+    );
+    expect(work.slice(desktopStart, desktopEnd)).toContain('min-height: 188px;');
+    const compactStart = desktopEnd;
+    const compactEnd = work.indexOf('@media (prefers-reduced-motion: no-preference)', compactStart);
+    expect(work.slice(compactStart, compactEnd)).not.toContain('min-height: 188px');
+  });
+
   it('keeps only the IFS Design System on the main /work card grid', () => {
     const work = sources.find((s) => s.path.endsWith('work.astro'))!.text;
     expect(work).not.toContain("'lidkoping-stenhuggeri'");
@@ -2532,7 +2550,11 @@ describe('identity copy', () => {
     expect(bio).toContain('<style is:inline>');
     expect(bio).toContain('.timeline > li');
     expect(bio).toContain('@supports (animation-timeline: view())');
-    expect(bio).toContain('animation-delay: 60ms');
+    expect(bio).not.toContain('animation-delay');
+    expect(bio).toContain('animation-range: entry 0% entry 40%');
+    expect(bio).toContain('animation-range: entry 5% entry 45%');
+    expect(bio).toContain('animation-range: entry 10% entry 50%');
+    expect(bio).toContain('animation-range: entry 15% entry 55%');
     expect(bio).toContain('.timeline > li:nth-child');
     expect(bio).toContain('https://www.linkedin.com/in/alehar/');
     const bioGated = bio.slice(bio.indexOf('@supports (animation-timeline: view())'));
@@ -2545,6 +2567,19 @@ describe('identity copy', () => {
     expect(home).toContain('https://www.linkedin.com/in/alehar/');
     expect(global).not.toContain('enter-soft');
     expect(global).not.toContain('animation-timeline');
+  });
+
+  it('cascades Biography timeline rows via per-item animation-range, not animation-delay (#892)', () => {
+    const bio = readFileSync('src/pages/biography.astro', 'utf8');
+    const gated = bio.slice(bio.indexOf('@supports (animation-timeline: view())'));
+    expect(gated).toContain('animation: enter-soft 400ms cubic-bezier(0.22, 1, 0.36, 1) both');
+    expect(gated).toContain('animation-timeline: view()');
+    expect(gated).not.toContain('animation-delay');
+    expect(gated).toContain('animation-range: entry 0% entry 40%');
+    expect(gated).toContain('animation-range: entry 5% entry 45%');
+    expect(gated).toContain('animation-range: entry 10% entry 50%');
+    expect(gated).toContain('animation-range: entry 15% entry 55%');
+    expect(bio).toContain('https://www.linkedin.com/in/alehar/');
   });
 
   it('keeps home IFS proof program window (#1090)', () => {
@@ -2995,6 +3030,36 @@ describe('identity copy', () => {
     expect(chat).not.toContain('height: 62dvh');
     expect(chat).not.toContain('mailto:');
   });
+  it('self-hosts Public Sans + Rubik woff2 with no Google Fonts (#889)', () => {
+    const head = readFileSync('src/components/MainHead.astro', 'utf8');
+    const css = readFileSync('src/styles/global.css', 'utf8');
+    expect(head).not.toContain('fonts.googleapis.com');
+    expect(head).not.toContain('fonts.gstatic.com');
+    expect(head).toContain('rel="preload"');
+    expect(head).toContain('as="font"');
+    expect(head).toContain('type="font/woff2"');
+    expect(head).toContain('href="/fonts/public-sans-400.woff2"');
+    expect(head).toContain('href="/fonts/rubik-600.woff2"');
+    expect(head).not.toContain('public-sans-400-italic');
+    expect(head).not.toContain('public-sans-700');
+    expect(head).not.toContain('rubik-500');
+    expect(css).toContain('@font-face');
+    expect(css).toContain("url('/fonts/public-sans-400.woff2')");
+    expect(css).toContain("url('/fonts/public-sans-400-italic.woff2')");
+    expect(css).toContain("url('/fonts/public-sans-700.woff2')");
+    expect(css).toContain("url('/fonts/rubik-500.woff2')");
+    expect(css).toContain("url('/fonts/rubik-600.woff2')");
+    expect(css).toContain('font-display: swap');
+    expect(css).toContain('size-adjust: 100%');
+    expect(css).toContain("--font-body: 'Public Sans', var(--font-system);");
+    expect(css).toContain('--font-brand: Rubik, var(--font-system);');
+    expect(existsSync('public/fonts/public-sans-400.woff2')).toBe(true);
+    expect(existsSync('public/fonts/public-sans-400-italic.woff2')).toBe(true);
+    expect(existsSync('public/fonts/public-sans-700.woff2')).toBe(true);
+    expect(existsSync('public/fonts/rubik-500.woff2')).toBe(true);
+    expect(existsSync('public/fonts/rubik-600.woff2')).toBe(true);
+  });
+
   it('loads a tiny chat avatar instead of portrait.png in the composer', () => {
     const chat = readFileSync('src/components/Chat.astro', 'utf8');
     const head = readFileSync('src/components/MainHead.astro', 'utf8');
