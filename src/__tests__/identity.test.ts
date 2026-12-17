@@ -1423,6 +1423,24 @@ describe('identity copy', () => {
     expect(work).not.toContain('mailto:');
   });
 
+  it('reserves desktop /work/ proof-card min-height so Public Sans cannot CLS the IFS card (#888)', () => {
+    const work = readFileSync('src/pages/work.astro', 'utf8');
+    expect(work).toContain('href="/work/ifs-design-system/"');
+    expect(work).toContain('class="proof-card"');
+    expect(work.match(/min-height:\s*188px;/g)).toHaveLength(1);
+    const mobileStart = work.indexOf('@media (max-width: 49.99em)');
+    const desktopStart = work.indexOf('@media (min-width: 50em)', mobileStart);
+    expect(work.slice(mobileStart, desktopStart)).not.toContain('min-height: 188px');
+    const desktopEnd = work.indexOf(
+      '@media (min-width: 50em) and (max-height: 52em)',
+      desktopStart
+    );
+    expect(work.slice(desktopStart, desktopEnd)).toContain('min-height: 188px;');
+    const compactStart = desktopEnd;
+    const compactEnd = work.indexOf('@media (prefers-reduced-motion: no-preference)', compactStart);
+    expect(work.slice(compactStart, compactEnd)).not.toContain('min-height: 188px');
+  });
+
   it('keeps only the IFS Design System on the main /work card grid', () => {
     const work = sources.find((s) => s.path.endsWith('work.astro'))!.text;
     expect(work).not.toContain("'lidkoping-stenhuggeri'");
