@@ -1,5 +1,5 @@
 ---
-import { type CollectionEntry, getCollection, render } from 'astro:content';
+import { type CollectionEntry, getCollection, getEntry, render } from 'astro:content';
 
 import ContactCTA from '../../components/ContactCTA.astro';
 import Hero from '../../components/Hero.astro';
@@ -7,6 +7,7 @@ import Icon from '../../components/Icon.astro';
 import NotFoundContent from '../../components/NotFoundContent.astro';
 import Pill from '../../components/Pill.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { safeJsonLd } from '../../utils/safe-json-ld';
 
 interface Props {
   entry?: CollectionEntry<'work'>;
@@ -24,6 +25,9 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
+const flagsEntry = await getEntry('flags', 'config');
+const isCaseNavSlideEnabled = flagsEntry?.data.enable_case_nav_slide_v1 ?? false;
+
 const earlierCase =
   !!entry &&
   [
@@ -54,13 +58,7 @@ const schema = entry
               : entry.id === 'user-behavior-analytics'
                 ? 'User behavior analytics | Product Manager, Developer Experience at IFS'
                 : `${entry.data.title} | Alexander Härenstam`,
-          description:
-            entry.id === 'ifs-design-system' ||
-            entry.id === 'ai-coding-copilots' ||
-            entry.id === 'user-behavior-analytics' ||
-            entry.id === 'master-thesis'
-              ? `${entry.data.description.trim()} Get in touch on LinkedIn.`
-              : entry.data.description,
+          description: entry.data.metaDescription,
           breadcrumb: {
             '@type': 'BreadcrumbList',
             itemListElement: [
@@ -88,13 +86,7 @@ const schema = entry
         {
           '@type': 'CreativeWork',
           name: entry.data.title,
-          description:
-            entry.id === 'ifs-design-system' ||
-            entry.id === 'ai-coding-copilots' ||
-            entry.id === 'user-behavior-analytics' ||
-            entry.id === 'master-thesis'
-              ? `${entry.data.description.trim()} Get in touch on LinkedIn.`
-              : entry.data.description,
+          description: entry.data.metaDescription,
           datePublished: entry.data.publishDate.toISOString(),
           author: {
             '@id': 'https://me.alehar.workers.dev/#person',
@@ -109,9 +101,7 @@ const schema = entry
 const shareTitle = entry
   ? `${entry.data.title} | Product Manager, Developer Experience at IFS`
   : undefined;
-const shareDescription = entry
-  ? `Product Manager, Developer Experience at IFS. ${entry.data.description.trim()} Get in touch on LinkedIn.`
-  : '404 Error — this page was not found';
+const shareDescription = entry ? entry.data.metaDescription : '404 Error — this page was not found';
 const robots = entry?.id === 'lidkoping-stenhuggeri' ? 'noindex' : undefined;
 ---
 
@@ -121,14 +111,18 @@ const robots = entry?.id === 'lidkoping-stenhuggeri' ? 'noindex' : undefined;
   ogTitle={shareTitle}
   robots={robots}
 >
-  {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
+  {schema && <script is:inline type="application/ld+json" set:html={safeJsonLd(schema)} />}
   {
     entry ? (
       <div class="stack gap-20">
         <div class:list={['stack gap-15', { 'ds-first-page': entry.id === 'ifs-design-system' }]}>
           <header>
             <div class="wrapper stack gap-2">
-              <a class="back-link" href="/work/">
+              <a
+                class="back-link"
+                class:list={[{ 'case-nav-slide': isCaseNavSlideEnabled }]}
+                href="/work/"
+              >
                 <Icon icon="arrow-left" /> Work
               </a>
               <Hero title={entry.data.title} align="start">
@@ -181,6 +175,16 @@ const robots = entry?.id === 'lidkoping-stenhuggeri' ? 'noindex' : undefined;
                 />
               )}
             </div>
+            {entry.id === 'ifs-design-system' && (
+              <p class="next-case">
+                <a
+                  class:list={[{ 'case-nav-slide': isCaseNavSlideEnabled }]}
+                  href="/work/ai-coding-copilots/"
+                >
+                  Next: Internal AI coding copilots <Icon icon="arrow-right" />
+                </a>
+              </p>
+            )}
           </main>
         </div>
         <ContactCTA />
@@ -206,6 +210,17 @@ const robots = entry?.id === 'lidkoping-stenhuggeri' ? 'noindex' : undefined;
     min-height: 44px;
     min-width: 44px;
     box-sizing: border-box;
+  }
+
+  .next-case {
+    margin-top: 2.5rem;
+  }
+
+  .next-case a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 44px;
   }
 
   .details {
@@ -262,6 +277,12 @@ const robots = entry?.id === 'lidkoping-stenhuggeri' ? 'noindex' : undefined;
     font-size: var(--text-sm);
     line-height: 1.3;
     background-color: hsla(var(--gray-999-basis), 0.55);
+  }
+
+  @media (forced-colors: active) {
+    .ds-proof :global(li) {
+      border-color: CanvasText;
+    }
   }
 
   .ds-first :global(.tldr-box) {
@@ -321,6 +342,7 @@ const robots = entry?.id === 'lidkoping-stenhuggeri' ? 'noindex' : undefined;
   }
 
   .back-link,
+  .next-case a,
   .content :global(a) {
     text-decoration: 1px solid underline transparent;
     text-underline-offset: 0.25em;
@@ -329,16 +351,33 @@ const robots = entry?.id === 'lidkoping-stenhuggeri' ? 'noindex' : undefined;
 
   .back-link:hover,
   .back-link:focus-visible,
+  .next-case a:hover,
+  .next-case a:focus-visible,
   .content :global(a:hover),
   .content :global(a:focus-visible) {
     text-decoration-color: currentColor;
   }
 
   .back-link:focus-visible,
+  .next-case a:focus-visible,
   .content :global(a:focus-visible) {
     outline: 2px solid var(--accent-regular);
     outline-offset: 4px;
     border-radius: 0.25rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .case-nav-slide :global(svg) {
+      transition: transform var(--theme-transition);
+    }
+    .back-link.case-nav-slide:hover :global(svg),
+    .back-link.case-nav-slide:focus-visible :global(svg) {
+      transform: translateX(-3px);
+    }
+    .next-case .case-nav-slide:hover :global(svg),
+    .next-case .case-nav-slide:focus-visible :global(svg) {
+      transform: translateX(3px);
+    }
   }
 
   @media (max-width: 49.99em) {
