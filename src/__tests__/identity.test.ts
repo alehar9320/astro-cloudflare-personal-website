@@ -2704,6 +2704,16 @@ describe('identity copy', () => {
     expect(work).toContain("import ContactCTA from '../components/ContactCTA.astro';");
   });
 
+  it('locks home proof-card keyboard focus-visible ring', () => {
+    const home = readFileSync('src/pages/index.astro', 'utf8');
+    expect(home).toContain('class="proof-card"');
+    expect(home).toContain('href="/work/ifs-design-system/"');
+    expect(home).toMatch(
+      /\.proof-card:focus-visible\s*\{[\s\S]*?outline:\s*2px solid var\(--accent-regular\)/
+    );
+    expect(home).toMatch(/\.proof-card:focus-visible\s*\{[\s\S]*?outline-offset:\s*4px/);
+  });
+
   it('keeps /roadmap/ proof-affordance Read the case at 44px', () => {
     const roadmap = readFileSync('src/pages/roadmap.astro', 'utf8');
     expect(roadmap).toContain('class="proof-card"');
