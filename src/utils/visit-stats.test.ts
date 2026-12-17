@@ -85,7 +85,25 @@ describe('parseVisitGlance', () => {
     expect(glance?.uniqueVisitorsDoD).toBeNull();
     expect(glance?.uniqueVisitorsWoW).toBeNull();
     expect(glance?.uniqueVisitorsMoM).toBeNull();
+    expect(glance?.uniqueVisitorsQoQ).toBeNull();
     expect(glance?.uniqueVisitorsYoY).toBeNull();
+  });
+
+  it('computes QoQ from 90d and 180d windows', () => {
+    const glance = parseVisitGlance({
+      results: [
+        {
+          pageviews: 94,
+          unique_visitors: 12,
+          first_seen: '2026-08-14T07:03:00.000Z',
+          pageviews_7d: 20,
+          unique_visitors_7d: 8,
+          unique_visitors_90d: 40,
+          unique_visitors_90d_prev: 20,
+        },
+      ],
+    });
+    expect(glance?.uniqueVisitorsQoQ).toBe(100);
   });
 
   it('reads a column-ordered array row', () => {
@@ -220,21 +238,50 @@ describe('parseVisitGlance', () => {
     expect(glance?.uniqueVisitors).toBe(15);
   });
 
-  it('computes QoQ from unique_visitors_90d vs unique_visitors_90d_prev', () => {
+  it('maps custom-ordered columns by header name, keeping positions when a header is not a string', () => {
     const glance = parseVisitGlance({
+      columns: [
+        null,
+        'unique_visitors',
+        'first_seen',
+        'pageviews_7d',
+        'unique_visitors_7d',
+        'pageviews',
+      ],
+      results: [[null, 42, '2026-08-14T07:03:00.000Z', 10, 5, 200]],
+    });
+    expect(glance?.pageviews).toBe(200);
+    expect(glance?.uniqueVisitors).toBe(42);
+    expect(glance?.pageviews7d).toBe(10);
+    expect(glance?.uniqueVisitors7d).toBe(5);
+  });
+
+  it('handles Date instances and invalid Date objects for first_seen', () => {
+    const validDateGlance = parseVisitGlance({
       results: [
         {
-          pageviews: 94,
-          unique_visitors: 12,
-          first_seen: '2026-08-14T07:03:00.000Z',
-          pageviews_7d: 20,
-          unique_visitors_7d: 8,
-          unique_visitors_90d: 40,
-          unique_visitors_90d_prev: 20,
+          pageviews: 50,
+          unique_visitors: 10,
+          first_seen: new Date('2026-08-14T07:03:00.000Z'),
+          pageviews_7d: 10,
+          unique_visitors_7d: 5,
         },
       ],
     });
-    expect(glance?.uniqueVisitorsQoQ).toBe(100);
+    expect(validDateGlance?.firstSeen).toBe('2026-08-14T07:03:00.000Z');
+
+    const invalidDateGlance = parseVisitGlance({
+      results: [
+        {
+          pageviews: 50,
+          unique_visitors: 10,
+          first_seen: new Date('invalid'),
+          pageviews_7d: 10,
+          unique_visitors_7d: 5,
+        },
+      ],
+    });
+    expect(invalidDateGlance).toBeNull();
   });
 });
 
@@ -316,31 +363,24 @@ describe('formatColophonVisits', () => {
         uniqueVisitorsYoY: null,
       })
     ).toBe('up to 1 unique visitor');
-  
+  });
+
   it('places QoQ after MoM before YoY and omits null QoQ', () => {
-    const glance = {
-      pageviews: 94,
-      uniqueVisitors: 12,
-      firstSeen: '2026-08-14T07:03:00.000Z',
-      pageviews7d: 20,
-      uniqueVisitors7d: 8,
-      uniqueVisitorsDoD: null,
-      uniqueVisitorsWoW: null,
-      uniqueVisitorsMoM: 10,
-      uniqueVisitorsQoQ: 20,
-      uniqueVisitorsYoY: 5,
-    };
-    expect(formatColophonVisits(glance)).toBe(
-      'up to 12 unique visitors · MoM +10% · QoQ +20% · YoY +5%'
-    );
+    expect(
+      formatColophonVisits({
+        ...glance,
+        uniqueVisitorsMoM: 10,
+        uniqueVisitorsQoQ: 20,
+        uniqueVisitorsYoY: 5,
+      })
+    ).toBe('up to 12 unique visitors · DoD +25% · WoW -10% · MoM +10% · QoQ +20% · YoY +5%');
     expect(formatColophonVisits({ ...glance, uniqueVisitorsQoQ: null })).toBe(
-      'up to 12 unique visitors · MoM +10% · YoY +5%'
+      'up to 12 unique visitors · DoD +25% · WoW -10% · YoY 0%'
     );
-    expect(formatColophonVisitsTitle(glance)).toContain(
-      'QoQ quarter over quarter +20%'
+    expect(formatColophonVisitsTitle({ ...glance, uniqueVisitorsQoQ: 20 })).toContain(
+      'WoW week over week -10%. QoQ quarter over quarter +20%. YoY year over year 0%'
     );
   });
-});
 });
 
 describe('formatColophonVisitsTitle', () => {
