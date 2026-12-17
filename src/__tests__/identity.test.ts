@@ -2462,6 +2462,22 @@ describe('identity copy', () => {
     expect(global).not.toContain('animation-timeline');
   });
 
+  it('keeps home IFS proof program window (#1090)', () => {
+    const index = readFileSync('src/pages/index.astro', 'utf8');
+    expect(index).toContain('class="proof-card"');
+    expect(index).toContain('href="/work/ifs-design-system/"');
+    expect(index).toContain('class="proof-eyebrow"');
+    expect(index).toContain('class="proof-window"');
+    expect(index).toContain(
+      'Apr 2022 – Feb 2025 · Product Manager, Product Experience (Design System) · Gothenburg'
+    );
+    expect(index).toContain('class="proof-outcome"');
+    expect(index).toContain('Up to 2x faster delivery');
+    expect(index).toContain('Up to 30x ROI');
+    expect(index).toContain('Read the case');
+    expect(index).not.toContain('mailto:');
+  });
+
   it('joins desktop open chat into one sheet, not bar + foldup (#781)', () => {
     const chat = readFileSync('src/components/Chat.astro', 'utf8');
     const home = readFileSync('src/pages/index.astro', 'utf8');
