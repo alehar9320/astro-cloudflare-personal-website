@@ -291,7 +291,7 @@ describe('identity copy', () => {
     const whatsNew = readFileSync('src/pages/whats-new.astro', 'utf8');
     expect(page).toContain('Hero title="This site"');
     expect(page).toContain('Product Manager, Developer Experience at IFS');
-    expect(page).toContain('digital twin');
+    expect(page).not.toContain('digital twin');
     expect(page).toContain('AI with his context');
     expect(page).toContain('It can get things wrong.');
     expect(page).toContain('It is not him.');
@@ -2806,6 +2806,14 @@ describe('identity copy', () => {
     expect(contact).not.toContain('mailto:');
     expect(contact).toContain('min-height: 44px');
     expect(contact).toContain('min-width: 44px');
+  });
+
+  it('quiets this-site digital twin wording to AI (#1025)', () => {
+    const page = readFileSync('src/pages/this-site.astro', 'utf8');
+    expect(page).not.toMatch(/digital twin/i);
+    expect(page).toContain(
+      'The chat at the bottom is AI with his context. It can get things wrong. It is not him.'
+    );
   });
 
   it('keeps MainHead default title as Alexander Härenstam | Product Manager, Developer Experience at IFS', () => {
