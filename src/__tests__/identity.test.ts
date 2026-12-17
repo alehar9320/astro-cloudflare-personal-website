@@ -1338,6 +1338,22 @@ describe('identity copy', () => {
     expect(lidkoping).toContain('Early Android work, 2013');
   });
 
+  it('keeps Work IFS proof program window (#1094)', () => {
+    const work = readFileSync('src/pages/work.astro', 'utf8');
+    expect(work).toContain('class="proof-card"');
+    expect(work).toContain('href="/work/ifs-design-system/"');
+    expect(work).toContain('class="proof-eyebrow"');
+    expect(work).toContain('class="proof-window"');
+    expect(work.replace(/\s+/g, ' ')).toContain(
+      'Apr 2022 – Feb 2025 · Product Manager, Product Experience (Design System) · Gothenburg'
+    );
+    expect(work).toContain('class="proof-outcome"');
+    expect(work).toContain('Up to 2x faster delivery');
+    expect(work).toContain('Up to 30x ROI');
+    expect(work).toContain('Read the case');
+    expect(work).not.toContain('mailto:');
+  });
+
   it('keeps only the IFS Design System on the main /work card grid', () => {
     const work = sources.find((s) => s.path.endsWith('work.astro'))!.text;
     expect(work).not.toContain("'lidkoping-stenhuggeri'");
