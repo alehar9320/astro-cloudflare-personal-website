@@ -1228,6 +1228,27 @@ describe('identity copy', () => {
     expect(copilots).not.toContain('mailto:');
   });
 
+  it('densifies copilots case with Remy published window and Approach; no invented metrics (#1059)', () => {
+    const md = readFileSync('src/content/work/ai-coding-copilots.md', 'utf8');
+    expect(md).toContain(
+      'Internal AI coding copilots for IFS engineering teams. Feb 2025 – present · Product Manager, Developer Experience · Greater Stockholm'
+    );
+    expect(md).toContain(
+      'Feb 2025 – present · Product Manager, Developer Experience · Greater Stockholm'
+    );
+    expect(md).toContain(
+      'As Product Manager for Developer Experience at IFS, I set the strategy for the tools and platforms that empower internal engineering teams, global partners, and customers.'
+    );
+    expect(md).toContain(
+      'One key pillar has been the rollout of AI coding copilots for IFS engineering teams.'
+    );
+    expect(md).toContain('## Problem');
+    expect(md).toContain('## Approach');
+    expect(md).toContain('## Outcome');
+    expect(md).not.toContain('mailto:');
+    expect(md).not.toMatch(/several millions/i);
+  });
+
   it('keeps analytics case body free of in-body Get in touch; hire stays chrome (#1111)', () => {
     const md = readFileSync('src/content/work/user-behavior-analytics.md', 'utf8');
     const slug = readFileSync('src/pages/work/[...slug].astro', 'utf8');
