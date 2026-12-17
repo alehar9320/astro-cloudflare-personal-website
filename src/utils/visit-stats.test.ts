@@ -14,6 +14,7 @@ const emptyPeriods = {
   uniqueVisitorsDoD: null,
   uniqueVisitorsWoW: null,
   uniqueVisitorsMoM: null,
+  uniqueVisitorsQoQ: null,
   uniqueVisitorsYoY: null,
 };
 
@@ -84,7 +85,25 @@ describe('parseVisitGlance', () => {
     expect(glance?.uniqueVisitorsDoD).toBeNull();
     expect(glance?.uniqueVisitorsWoW).toBeNull();
     expect(glance?.uniqueVisitorsMoM).toBeNull();
+    expect(glance?.uniqueVisitorsQoQ).toBeNull();
     expect(glance?.uniqueVisitorsYoY).toBeNull();
+  });
+
+  it('computes QoQ from 90d and 180d windows', () => {
+    const glance = parseVisitGlance({
+      results: [
+        {
+          pageviews: 94,
+          unique_visitors: 12,
+          first_seen: '2026-08-14T07:03:00.000Z',
+          pageviews_7d: 20,
+          unique_visitors_7d: 8,
+          unique_visitors_90d: 40,
+          unique_visitors_90d_prev: 20,
+        },
+      ],
+    });
+    expect(glance?.uniqueVisitorsQoQ).toBe(100);
   });
 
   it('reads a column-ordered array row', () => {
@@ -312,6 +331,7 @@ describe('formatColophonVisits', () => {
     uniqueVisitorsDoD: 25,
     uniqueVisitorsWoW: -10,
     uniqueVisitorsMoM: null,
+    uniqueVisitorsQoQ: null,
     uniqueVisitorsYoY: 0,
   };
 
@@ -344,6 +364,23 @@ describe('formatColophonVisits', () => {
       })
     ).toBe('up to 1 unique visitor');
   });
+
+  it('places QoQ after MoM before YoY and omits null QoQ', () => {
+    expect(
+      formatColophonVisits({
+        ...glance,
+        uniqueVisitorsMoM: 10,
+        uniqueVisitorsQoQ: 20,
+        uniqueVisitorsYoY: 5,
+      })
+    ).toBe('up to 12 unique visitors · DoD +25% · WoW -10% · MoM +10% · QoQ +20% · YoY +5%');
+    expect(formatColophonVisits({ ...glance, uniqueVisitorsQoQ: null })).toBe(
+      'up to 12 unique visitors · DoD +25% · WoW -10% · YoY 0%'
+    );
+    expect(formatColophonVisitsTitle({ ...glance, uniqueVisitorsQoQ: 20 })).toContain(
+      'WoW week over week -10%. QoQ quarter over quarter +20%. YoY year over year 0%'
+    );
+  });
 });
 
 describe('formatColophonVisitsTitle', () => {
@@ -356,6 +393,7 @@ describe('formatColophonVisitsTitle', () => {
     uniqueVisitorsDoD: 25,
     uniqueVisitorsWoW: -10,
     uniqueVisitorsMoM: null,
+    uniqueVisitorsQoQ: null,
     uniqueVisitorsYoY: 0,
   };
 
