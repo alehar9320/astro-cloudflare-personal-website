@@ -2702,6 +2702,15 @@ describe('identity copy', () => {
     expect(work).toContain("import ContactCTA from '../components/ContactCTA.astro';");
   });
 
+  it('hides Live badge in open chat on desktop and mobile (quieter Live)', () => {
+    const chat = readFileSync('src/components/Chat.astro', 'utf8');
+    expect(chat).toContain('id="chat-live"');
+    expect(chat).toContain('id="chat-live-label"');
+    expect(chat).toMatch(/is-open[\s\S]*#chat-live[\s\S]*display:\s*none/);
+    expect(chat).toContain('id="status-announcer"');
+    expect(chat).not.toContain('mailto:');
+  });
+
   it('keeps master-thesis WebPage.name IFS role in JSON-LD schema', () => {
     const src = readFileSync('src/pages/work/[...slug].astro', 'utf8');
     expect(src).toContain("entry.id === 'master-thesis'");
