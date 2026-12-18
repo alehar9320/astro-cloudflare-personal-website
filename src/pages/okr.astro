@@ -75,7 +75,11 @@ const meta = 'H2 2026 · baselines frozen 29 Aug 2026 · current refreshed weekl
           PR_VELOCITY.map((kr) => {
             const pct = progressTowardTarget(kr);
             return (
-              <article class="kr" aria-labelledby={`${kr.id}-label`} title="Merged PRs to main. Human and AI changes.">
+              <article
+                class="kr"
+                aria-labelledby={`${kr.id}-label`}
+                title="Merged PRs to main. Human and AI changes."
+              >
                 <p class="kr-head">
                   <span id={`${kr.id}-label`}>{kr.label}</span>
                   <span class="kr-window">{kr.window}</span>
